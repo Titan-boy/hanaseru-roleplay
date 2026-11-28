@@ -196,7 +196,7 @@
       .sp-name, .mode-label, .badge-done, .badge-kw, .badge-yet, .best,
       .pr-info, .d-date, .d-min, .dl-main, .dl-sub, .dl-score, .s-scene,
       .speak-count, .intro-meta, .pmeta, .s-ask, .s-jp, .s-status, .reveal-btn, .check-btn,
-      .code-label, .submit-msg, .code-block input {
+      .code-label, .code-block input {
         font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", "PunctFix", "Pretendard Variable", Pretendard, sans-serif;
       }
       .hidden { display: none !important; }
@@ -564,11 +564,6 @@
       }
       .code-block .hint { margin-top: 6px; }
       .submit-btn { min-height: 60px; font-size: 18px; margin-top: 16px; }
-      .submit-msg {
-        margin: 12px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.6;
-        color: var(--mint); background: var(--mint-soft); border-radius: 12px; padding: 10px 14px;
-      }
-      .submit-msg.warn { color: var(--coral-deep); background: var(--coral-soft); }
 
       /* ---------- 伸びしろノート ---------- */
       .note-chips { display: flex; gap: 8px; margin: 12px 0; }
@@ -742,12 +737,11 @@
       <!-- ============ RECORDS ============ -->
       <section id="view-records" class="hidden">
         <div class="card">
-          <h2>今日の練習を提出</h2>
-          <p class="hint">今日の記録が自動でまとめられ、提出フォームに入力された状態で開きます。内容を確認して「送信」を押すだけです。</p>
+          <h2>コードと記録の送信</h2>
           <div class="code-block">
             <label class="code-label" for="learnerCode">学習者コード</label>
             <input type="text" id="learnerCode" maxlength="30" placeholder="先生から伝えられたコード" autocomplete="off" />
-            <p class="hint">一度入力すれば保存され、次回から自動で使われます。</p>
+            <p class="hint">先生から伝えられたコードです。一度入力すれば保存され、次回から自動で使われます。</p>
           </div>
           <div class="share-block hidden" id="shareBlock">
             <div class="share-row">
@@ -759,8 +753,6 @@
             </div>
             <button type="button" class="link-btn" id="shareInfo" lang="ja">学習記録の提供についての説明</button>
           </div>
-          <button type="button" class="btn block submit-btn" id="submitToday">今日の練習を提出</button>
-          <p class="submit-msg hidden" id="submitMsg" role="status"></p>
         </div>
 
         <div class="card">
@@ -807,7 +799,7 @@
         <p>このアプリでの練習の記録（どの問題にどう答えたか、かかった時間、使った機能など）を、担当教員に送ってもよいかお尋ねします。</p>
         <ul>
           <li><b>目的</b>：授業の進め方の改善と、教材・問題の質の向上のためだけに使います。</li>
-          <li><b>成績には使いません。</b>提出は、これまでどおり「今日の練習を提出」から行ってください。</li>
+          <li><b>成績には使いません。</b>送るかどうかで、成績や評価が変わることはありません。</li>
           <li><b>送るもの</b>：学習者コードと練習の記録だけです。お名前や、録音した音声は送りません。</li>
           <li><b>送らなくても</b>、アプリはこれまでどおりすべて使えます。不利益はありません。</li>
           <li>あとから「記録」タブで、いつでも送信をやめられます。</li>
@@ -999,7 +991,9 @@
            wording version (CONSENT_VER) and to the code: changing either
            asks again. Saying no, or withdrawing later, never limits any
            feature. Raise CONSENT_VER whenever the wording changes. */
-        var CONSENT_VER = 1;
+        /* v2 (2026-11-28): the form-submission line was removed from the
+           wording, so anyone who answered v1 is asked once more */
+        var CONSENT_VER = 2;
         var CODE_RE = /^[A-Za-z0-9\-]{3,30}$/;
         /* nothing is asked or shown until a receiver is configured, so
            learners are never asked about sending that cannot happen */
@@ -2965,100 +2959,15 @@
           });
         }
 
-        /* ---------- submit today's practice ----------
-           The summary is built only from records actually saved in
-           this app; a section with nothing saved is left out entirely.
-           Speaking self-checks carry no per-day dates, so they are
-           reported as cumulative totals and labelled 累計. A card
-           counts as new today when its creation date (`first`, with
-           the count===1 fallback for older saves) is today. */
-        var FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLScB5XILRtSJUj7GfVPeZEGJ85PEBzwTCIUNWXOPmXQMT03EzQ/viewform";
-        function fmtDateFull(key) {
-          var d = parseKey(key);
-          return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + DOW[d.getDay()] + "）";
-        }
-        function buildSummary(code) {
-          var tk = todayKey();
-          var lines = [];
-          lines.push("日付：" + fmtDateFull(tk));
-          lines.push("学習者コード：" + code);
-          var day = state.days[tk];
-          if (day && (day.seconds || 0) > 0) {
-            lines.push("今日の練習時間：" + toMin(day.seconds) + "分");
-          }
-          if (day && day.sessions && day.sessions.length) {
-            lines.push("今日練習した課と結果：");
-            day.sessions.forEach(function (s) {
-              lines.push("・第" + s.n + "課「" + s.title + "」" +
-                (s.mode === "keyword" ? "キーワードモード完了" + (s.fast5 ? "（5秒チャレンジ " + s.fast5.ok + "/" + s.fast5.total + "）" : "") : "ロールプレイ " + s.score + "点"));
-            });
-          }
-          if (day && day.manual && day.manual.length) {
-            lines.push("今日の自主練習の記録：");
-            day.manual.forEach(function (m) {
-              lines.push("・" + m.minutes + "分" + (m.memo ? "（" + m.memo + "）" : ""));
-            });
-          }
-          var counts = { perfect: 0, partial: 0, hard: 0 };
-          Object.keys(state.spoken).forEach(function (k) {
-            var lv = speakLevel(k);
-            if (lv) counts[lv]++;
-          });
-          if (counts.perfect + counts.partial + counts.hard > 0) {
-            lines.push("スピーキング自己チェック（累計）：完璧に言えた " + counts.perfect +
-              "文・一部まちがえた " + counts.partial + "文・難しかった " + counts.hard + "文");
-          }
-          var newCards = state.cards.filter(function (c) {
-            var first = c.first || (c.count === 1 ? c.last : null);
-            return first === tk;
-          });
-          if (newCards.length) {
-            var ns = newCards.map(function (c) { return "第" + c.n + "課"; });
-            lines.push("今日新しく出た訂正カード：" + newCards.length + "枚（" + ns.join("・") + "）");
-          }
-          if (state.cards.length) {
-            var nc = [0, 0, 0];
-            state.cards.forEach(function (c) { nc[Math.min(2, c.step || 0)]++; });
-            lines.push("伸びしろノート：できた " + nc[2] + "文・一歩前進 " + nc[1] + "文・伸びしろ " + nc[0] + "文");
-            var wkStart = addDays(tk, -6);
-            var doneBefore = state.cards.filter(function (c) { return c.step === 2 && c.doneDay && c.doneDay < wkStart; }).length;
-            if (nc[2] > doneBefore) lines.push("先週より：できるようになった文 +" + (nc[2] - doneBefore));
-            var topT = typeStats().filter(function (s) { return s.seen >= 3 && s.picks > 0; })
-              .sort(function (a, b) { return b.rate - a.rate || b.seen - a.seen; })[0];
-            if (topT) lines.push("よく間違える種類：" + topT.type + "（" + topT.seen + "回中" + topT.picks + "回）");
-          }
-          return lines.join("\n");
-        }
-        function showSubmitMsg(text, warn) {
-          var msg = $("submitMsg");
-          msg.textContent = text;
-          msg.classList.toggle("warn", !!warn);
-          msg.classList.remove("hidden");
-        }
         $("learnerCode").addEventListener("input", function () {
           state.learnerCode = $("learnerCode").value.trim();
           save();
-          $("submitMsg").classList.add("hidden");
           renderShare();
         });
         /* a newly typed code is asked about once typing is done */
         $("learnerCode").addEventListener("change", function () {
           if (needsConsent()) openConsent();
         });
-        $("submitToday").addEventListener("click", function () {
-          var code = (state.learnerCode || "").trim();
-          if (!code) {
-            showSubmitMsg("まず学習者コードを入力してください。コードは先生から伝えられたものです。", true);
-            $("learnerCode").focus();
-            return;
-          }
-          var url = FORM_BASE + "?usp=pp_url" +
-            "&entry.164976453=" + encodeURIComponent(code) +
-            "&entry.855104825=" + encodeURIComponent(buildSummary(code));
-          window.open(url, "_blank");
-          showSubmitMsg("フォームが開きました。内容を確認して「送信」を押してください。", false);
-        });
-
         $("manualForm").addEventListener("submit", function (ev) {
           ev.preventDefault();
           var min = parseInt($("manualMin").value, 10);
