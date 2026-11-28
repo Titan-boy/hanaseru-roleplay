@@ -305,6 +305,13 @@
       .sf-count { font-size: 15px; font-weight: 800; color: var(--coral-deep); }
       .sf-hint { font-size: 15px; font-weight: 600; background: var(--lemon-soft); border: 2px solid var(--lemon); border-radius: 14px; padding: 10px 14px; }
       .sf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      /* 録音して比べる */
+      .rec-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .rec-btn { border: 2px solid var(--coral); color: var(--coral-deep); background: var(--surface); }
+      .rec-btn.recording { background: var(--coral); color: #fff; border-color: var(--coral); }
+      .rec-self { border: 2px solid var(--mint); color: var(--mint); background: var(--surface); }
+      .rec-msg { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      .cmp-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
       /* 5秒チャレンジ (keyword mode) */
       .f5-wrap { display: flex; align-items: center; gap: 10px; }
       .f5-track { flex: 1; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
@@ -882,6 +889,107 @@
         /* ---------- audio ---------- */
         var audio = new Audio();
         audio.preload = "auto";
+        /* ---------- 録音して比べる (MediaRecorder; nothing leaves the device) ----------
+           One recording at a time. The mic is opened per recording and
+           closed when it stops, so no recording indicator lingers. */
+        var REC_OK = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        var selfAudio = new Audio();
+        var activeRec = null;
+        function stopActiveRec() { if (activeRec) activeRec.stop(); }
+        function playSelf(url) {
+          try { audio.pause(); } catch (e) {}
+          try { selfAudio.pause(); selfAudio.src = url; var p = selfAudio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+        }
+        /* opts.url: an existing recording; opts.onStart(); opts.onDone(url, stopAt) */
+        function makeRecorder(opts) {
+          opts = opts || {};
+          var row = el("div", "rec-row");
+          if (!REC_OK) {
+            var na = el("span", "rec-msg", "この端末では録音できません。声に出して練習しましょう");
+            na.lang = "ja";
+            row.appendChild(na);
+            return row;
+          }
+          var url = opts.url || null;
+          var recBtn = el("button", "mini-btn rec-btn", "");
+          recBtn.type = "button";
+          recBtn.lang = "ja";
+          var selfBtn = el("button", "mini-btn rec-self", "▶ 自分の声");
+          selfBtn.type = "button";
+          selfBtn.lang = "ja";
+          var msg = el("span", "rec-msg");
+          msg.lang = "ja";
+          function idle() {
+            recBtn.classList.remove("recording");
+            recBtn.textContent = url ? "🎙 録り直す" : "🎙 録音する";
+            recBtn.disabled = false;
+            selfBtn.classList.toggle("hidden", !url);
+          }
+          selfBtn.addEventListener("click", function () { if (url) playSelf(url); });
+          recBtn.addEventListener("click", function () {
+            if (recBtn.classList.contains("recording")) { stopActiveRec(); return; }
+            stopActiveRec();
+            recBtn.disabled = true;
+            msg.textContent = "";
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+              var chunks = [];
+              var mr;
+              try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); throw e; }
+              var startAt = Date.now();
+              var tickT = null;
+              mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+              mr.onstop = function () {
+                clearInterval(tickT);
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                if (activeRec && activeRec.mr === mr) activeRec = null;
+                var stopAt = Date.now();
+                if (chunks.length) {
+                  if (url && url !== opts.url) { try { URL.revokeObjectURL(url); } catch (e) {} }
+                  url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || "audio/mp4" }));
+                  msg.textContent = "";
+                  if (opts.onDone) opts.onDone(url, stopAt);
+                }
+                idle();
+              };
+              activeRec = { mr: mr, stop: function () { if (mr.state !== "inactive") mr.stop(); } };
+              mr.start();
+              try { audio.pause(); selfAudio.pause(); } catch (e) {}
+              recBtn.disabled = false;
+              recBtn.classList.add("recording");
+              recBtn.textContent = "■ 止める  0.0秒";
+              tickT = setInterval(function () {
+                var sec = (Date.now() - startAt) / 1000;
+                recBtn.textContent = "■ 止める  " + sec.toFixed(1) + "秒";
+                if (sec >= 20) stopActiveRec();
+              }, 100);
+              if (opts.onStart) opts.onStart();
+            }).catch(function () {
+              msg.textContent = "マイクが使えません（ブラウザの設定でマイクを許可してください）";
+              idle();
+            });
+          });
+          idle();
+          row.appendChild(recBtn);
+          row.appendChild(selfBtn);
+          row.appendChild(msg);
+          return row;
+        }
+        /* After the answer is shown: own voice vs. model, side by side. */
+        function compareRow(n, idx) {
+          if (!run || !run.rec || run.rec.idx !== idx) return null;
+          var url = run.rec.url;
+          var row = el("div", "cmp-row");
+          var a = el("button", "mini-btn rec-self", "▶ 自分の声");
+          a.type = "button"; a.lang = "ja";
+          a.addEventListener("click", function () { playSelf(url); });
+          var b = el("button", "mini-btn", "▶ お手本");
+          b.type = "button"; b.lang = "ja";
+          b.addEventListener("click", function () { try { selfAudio.pause(); } catch (e) {} playSrc(audioFile(n, idx)); });
+          row.appendChild(a);
+          row.appendChild(b);
+          return row;
+        }
+
         function playSrc(src) {
           try {
             audio.pause();
@@ -1035,6 +1143,7 @@
           audio.onended = null;
         }
         function showView(v) {
+          stopActiveRec();
           if (currentView === "speak" && v !== "speak") flushSpeakTime();
           if (v === "speak") speakEnterAt = Date.now();
           currentView = v;
@@ -1336,6 +1445,7 @@
           clearRunTimers();
           run.timers = [];
           audio.onended = null;
+          stopActiveRec();
           run.pos++;
           step();
         }
@@ -1429,6 +1539,11 @@
           box.appendChild(count);
           var hintLine = el("div", "sf-hint hidden", item.correct_jp);
           hintLine.lang = "ja";
+          run.rec = null;
+          box.appendChild(makeRecorder({
+            onDone: function (url, stopAt) { if (run && run.token === tk) run.rec = { idx: idx, url: url, stopAt: stopAt }; }
+          }));
+          var tk = run.token;
           var acts = el("div", "sf-actions");
           var hintBtn = el("button", "mini-btn", "💡 ヒント（日本語）");
           hintBtn.type = "button";
@@ -1443,7 +1558,6 @@
           box.appendChild(hintLine);
           chat.appendChild(box);
           run.currentChoices = box;
-          var tk = run.token;
           var wait = 3;
           function open() {
             if (!run || run.token !== tk || run.phase !== "choice") return;
@@ -1523,6 +1637,8 @@
                  card with no visible way on and was stuck unless they
                  happened to tap the correct choice. Inside the card, the
                  button cannot be separated from what they are reading. */
+              var ccCmp = compareRow(sc.n, idx);
+              if (ccCmp) card.appendChild(ccCmp);
               var actions = el("div", "cc-actions");
               var nb = el("button", "btn block", "次へ ▶");
               nb.type = "button";
@@ -1613,6 +1729,16 @@
             };
             later(f5tick, 100);
           }
+          run.rec = null;
+          var kwTk = run.token;
+          box.appendChild(makeRecorder({
+            onDone: function (url, stopAt) { if (run && run.token === kwTk) run.rec = { idx: idx, url: url, stopAt: stopAt }; }
+          }));
+          if (state.fast5 && REC_OK) {
+            var f5how = el("div", "rec-msg", "⏱ 5秒チャレンジは、録音を止めるまでの時間で計ります");
+            f5how.lang = "ja";
+            box.appendChild(f5how);
+          }
           var actions = el("div", "kw-actions");
           var saidBtn = el("button", "btn mint", "言えました");
           saidBtn.type = "button";
@@ -1634,9 +1760,24 @@
           run.phase = "feedback";
           box.remove();
           var res = { idx: idx, ok: said, wrongText: said ? null : KW_MISS_WRONG };
+          stopActiveRec();
           if (run.f5Start) {
-            res.ms = Date.now() - run.f5Start;
-            res.fast = said && res.ms <= 5000;
+            /* With a microphone, the time is measured to the end of the
+               recording, so tapping 言えました quickly without speaking
+               does not count. Without recording support, the tap time is
+               used as before. */
+            var recHere = run.rec && run.rec.idx === idx;
+            if (recHere) {
+              res.ms = run.rec.stopAt - run.f5Start;
+              res.fast = said && res.ms <= 5000;
+            } else if (!REC_OK) {
+              res.ms = Date.now() - run.f5Start;
+              res.fast = said && res.ms <= 5000;
+            } else {
+              res.ms = Date.now() - run.f5Start;
+              res.fast = false;
+              res.norec = true;
+            }
           }
           run.results.push(res);
           if (!said) recordCard(sc, idx, KW_MISS_WRONG);
@@ -1645,7 +1786,7 @@
           var fb = el("div", "feedback " + (said ? "good" : "bad"));
           fb.appendChild(el("div", "f-title", said ? "⭕ いいですね！正解と比べてみましょう" : "💡 正解を確認して、真似して言ってみましょう"));
           if (res.ms != null) {
-            var f5r = el("div", "f5-result", res.fast ? "⏱ " + (res.ms / 1000).toFixed(1) + "秒で言えました！" : said ? "⏱ " + (res.ms / 1000).toFixed(1) + "秒。次は5秒以内を目指しましょう" : "⏱ 次は5秒以内を目指しましょう");
+            var f5r = el("div", "f5-result", res.norec ? "⏱ 録音すると、5秒チャレンジに記録されます" : res.fast ? "⏱ " + (res.ms / 1000).toFixed(1) + "秒で言えました！" : said ? "⏱ " + (res.ms / 1000).toFixed(1) + "秒。次は5秒以内を目指しましょう" : "⏱ 次は5秒以内を目指しましょう");
             f5r.lang = "ja";
             fb.appendChild(f5r);
           }
@@ -1663,6 +1804,8 @@
              its own play button playing this same audio file. A second
              blue play button here only duplicated it, so the red 다음
              button stands alone as the box's one action. */
+          var cmp = compareRow(run.scene.n, idx);
+          if (cmp) fb.appendChild(cmp);
           var actions = el("div", "f-actions");
           var last = run.pos + 1 >= run.scene.script.length;
           var nextBtn = el("button", "mini-btn primary", last ? "結果を見る ▶" : "次へ ▶");
@@ -1868,6 +2011,7 @@
            Reveal state is per-session only; ratings persist in
            state.spoken under the same kakeru_v1 key. */
         var speakRevealed = {};
+        var speakRecs = {};
         var SPEAK_LEVELS = [
           { id: "perfect", label: "完璧に言えた" },
           { id: "partial", label: "一部まちがえた" },
@@ -1879,6 +2023,7 @@
           return (v === "perfect" || v === "partial" || v === "hard") ? v : null;
         }
         function renderSpeak() {
+          stopActiveRec();
           var list = $("speakList");
           list.innerHTML = "";
           var doneNs = Object.keys(state.lessons)
@@ -1917,6 +2062,12 @@
                 chip.lang = "ja";
                 wrap.appendChild(chip);
               }
+              var recRow = makeRecorder({
+                url: speakRecs[key],
+                onDone: function (url) { speakRecs[key] = url; }
+              });
+              recRow.style.marginTop = "10px";
+              wrap.appendChild(recRow);
               if (!speakRevealed[key]) {
                 var rrow = el("div", "s-row");
                 var revealBtn = el("button", "reveal-btn", "答えを見る");
@@ -1931,7 +2082,7 @@
                 wrap.appendChild(el("div", "s-sentence", item.correct));
                 var row = el("div", "s-row");
                 row.appendChild(makePlayBtn(audioFile(n, idx), "文を聞く"));
-                var hint = el("span", "jp", "モデル音声を聞いて、もう一度言ってみましょう");
+                var hint = el("span", "jp", speakRecs[key] ? "自分の声とモデル音声を聞き比べましょう" : "モデル音声を聞いて、もう一度言ってみましょう");
                 hint.lang = "ja";
                 row.appendChild(hint);
                 wrap.appendChild(row);
