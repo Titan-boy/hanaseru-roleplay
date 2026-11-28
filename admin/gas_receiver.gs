@@ -23,6 +23,11 @@
 
 var SHEET_NAME = 'events';
 
+/* 記録先スプレッドシートの ID（URL の /d/ と /edit の間）。
+   スプレッドシートの「拡張機能 → Apps Script」から作った場合は空のままでよい。
+   Apps Script を単独で作った場合は ID を入れる。 */
+var SPREADSHEET_ID = '';
+
 /* 学習者コードの形式。授業で配るコードに合わせて変える（空にすると検査しない） */
 var CODE_PATTERN = /^[A-Za-z0-9\-]{3,30}$/;
 
@@ -95,7 +100,7 @@ function doGet() {
 }
 
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
