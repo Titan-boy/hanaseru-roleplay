@@ -37,6 +37,7 @@ var COLS = [
   'level', 'prev',
   'score', 'ok', 'total', 'elapsed_s', 'active_s', 'reveals', 'fast5', 'review_n',
   'pos', 'len', 'why',
+  'on', 'cver', 'ptype',
   'sf', 'ear', 'jp', 'spd', 'ts'
 ];
 
