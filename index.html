@@ -1135,23 +1135,52 @@
         /* ---------- audio ---------- */
         var audio = new Audio();
         audio.preload = "auto";
-        /* ---------- 録音して比べる (MediaRecorder; nothing leaves the device) ----------
+        /* ---------- 録音して比べる (nothing leaves the device) ----------
+           Recorded with Web Audio and saved as a plain WAV file, not with
+           MediaRecorder: on iPhone, MediaRecorder's audio/mp4 output could
+           record but play back silent, and Chrome on iPhone has no
+           MediaRecorder at all. WAV plays everywhere.
            One recording at a time. The mic is opened per recording and
            closed when it stops, so no recording indicator lingers. */
-        var REC_OK = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        var AC = window.AudioContext || window.webkitAudioContext;
+        var REC_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && AC);
+        function encodeWav(bufs, rate) {
+          var len = 0;
+          bufs.forEach(function (b) { len += b.length; });
+          var view = new DataView(new ArrayBuffer(44 + len * 2));
+          function str(o, t) { for (var i = 0; i < t.length; i++) view.setUint8(o + i, t.charCodeAt(i)); }
+          str(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); str(8, "WAVE");
+          str(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+          view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+          str(36, "data"); view.setUint32(40, len * 2, true);
+          var o = 44;
+          bufs.forEach(function (b) {
+            for (var i = 0; i < b.length; i++, o += 2) {
+              var v = Math.max(-1, Math.min(1, b[i]));
+              view.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+            }
+          });
+          return new Blob([view], { type: "audio/wav" });
+        }
         var selfAudio = new Audio();
         var activeRec = null;
         function stopActiveRec() { if (activeRec) activeRec.stop(); }
         function playSelf(url) {
           try { audio.pause(); } catch (e) {}
-          try { selfAudio.pause(); selfAudio.src = url; var p = selfAudio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+          try {
+            selfAudio.pause();
+            selfAudio.src = url;
+            selfAudio.load();
+            var p = selfAudio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
         }
         /* opts.url: an existing recording; opts.onStart(); opts.onDone(url, stopAt) */
         function makeRecorder(opts) {
           opts = opts || {};
           var row = el("div", "rec-row");
           if (!REC_OK) {
-            var na = el("span", "rec-msg", "この端末では録音できません。声に出して練習しましょう");
+            var na = el("span", "rec-msg", "このブラウザでは録音できません。SafariまたはChromeで開くと録音できます");
             na.lang = "ja";
             row.appendChild(na);
             return row;
@@ -1177,28 +1206,44 @@
             stopActiveRec();
             recBtn.disabled = true;
             msg.textContent = "";
+            /* The AudioContext is created inside the tap itself: iPhone only
+               lets audio start from a user gesture. */
+            var ctx;
+            try { ctx = new AC(); if (ctx.resume) ctx.resume(); } catch (e) { ctx = null; }
+            if (!ctx) { msg.textContent = "このブラウザでは録音できません。Safariで開いてください"; idle(); return; }
             navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-              var chunks = [];
-              var mr;
-              try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); throw e; }
+              var bufs = [];
+              var src = ctx.createMediaStreamSource(stream);
+              var proc = ctx.createScriptProcessor(4096, 1, 1);
+              proc.onaudioprocess = function (e) {
+                bufs.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+              };
+              src.connect(proc);
+              proc.connect(ctx.destination); /* output stays silent: nothing is written to it */
               var startAt = Date.now();
               var tickT = null;
-              mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-              mr.onstop = function () {
+              var done = false;
+              function finish() {
+                if (done) return;
+                done = true;
                 clearInterval(tickT);
+                try { src.disconnect(); proc.disconnect(); } catch (e) {}
                 stream.getTracks().forEach(function (t) { t.stop(); });
-                if (activeRec && activeRec.mr === mr) activeRec = null;
+                var rate = ctx.sampleRate;
+                try { ctx.close(); } catch (e) {}
+                activeRec = null;
                 var stopAt = Date.now();
-                if (chunks.length) {
+                if (bufs.length) {
                   if (url && url !== opts.url) { try { URL.revokeObjectURL(url); } catch (e) {} }
-                  url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || "audio/mp4" }));
+                  url = URL.createObjectURL(encodeWav(bufs, rate));
                   msg.textContent = "";
                   if (opts.onDone) opts.onDone(url, stopAt);
+                } else {
+                  msg.textContent = "音が録れませんでした。もう一度試してください";
                 }
                 idle();
-              };
-              activeRec = { mr: mr, stop: function () { if (mr.state !== "inactive") mr.stop(); } };
-              mr.start();
+              }
+              activeRec = { stop: finish };
               try { audio.pause(); selfAudio.pause(); } catch (e) {}
               recBtn.disabled = false;
               recBtn.classList.add("recording");
@@ -1206,10 +1251,11 @@
               tickT = setInterval(function () {
                 var sec = (Date.now() - startAt) / 1000;
                 recBtn.textContent = "■ 止める  " + sec.toFixed(1) + "秒";
-                if (sec >= 20) stopActiveRec();
+                if (sec >= 20) finish();
               }, 100);
               if (opts.onStart) opts.onStart();
             }).catch(function () {
+              try { ctx.close(); } catch (e) {}
               msg.textContent = "マイクが使えません（ブラウザの設定でマイクを許可してください）";
               idle();
             });
