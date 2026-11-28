@@ -1023,6 +1023,11 @@
           state.consentVer = CONSENT_VER;
           state.consentAt = Date.now();
           state.consentCode = state.learnerCode;
+          /* only what happens after agreeing is sent: practice logged
+             before consent (or while it was withdrawn) is marked as
+             already handled and stays on the device. The consent event
+             itself is logged next, so it is the first record sent. */
+          if (on) state.evSent = state.evSeq;
           logEvent("consent", { on: !!on, cver: CONSENT_VER });
           save();
           closeConsent();
