@@ -571,6 +571,34 @@
       }
       .submit-msg.warn { color: var(--coral-deep); background: var(--coral-soft); }
 
+      /* ---------- learning-log consent ---------- */
+      .share-block { margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--line); }
+      .share-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .share-row .code-label { margin-bottom: 2px; }
+      .share-row .tool-toggle { flex: none; min-width: 112px; }
+      .link-btn {
+        background: none; border: none; padding: 8px 0 0; color: var(--sky); font-size: 14px; font-weight: 700;
+        text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      }
+      .consent-overlay {
+        position: fixed; inset: 0; z-index: 1000; background: rgba(30, 20, 10, .55);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+      }
+      .consent-box {
+        background: var(--surface); color: var(--ink); border-radius: var(--radius); box-shadow: var(--shadow);
+        width: min(520px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+        overflow-y: auto; padding: 22px 20px 18px; line-height: 1.7;
+      }
+      .consent-box h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+      .consent-box p { margin: 0 0 10px; font-size: 15px; }
+      .consent-box ul { margin: 0 0 12px; padding-left: 1.2em; font-size: 15px; }
+      .consent-box li { margin-bottom: 6px; }
+      .consent-box details { margin: 4px 0 14px; font-size: 14px; color: var(--ink-soft); }
+      .consent-box summary { cursor: pointer; font-weight: 800; color: var(--sky); padding: 6px 0; }
+      .consent-box details h3 { margin: 12px 0 2px; font-size: 14px; font-weight: 800; color: var(--ink); }
+      .consent-box details p { font-size: 14px; margin: 0 0 6px; }
+      .consent-actions { display: flex; flex-direction: column; gap: 10px; }
+
       /* ---------- bottom nav ---------- */
       nav.tabbar {
         flex: none;
@@ -682,6 +710,16 @@
             <input type="text" id="learnerCode" maxlength="30" placeholder="先生から伝えられたコード" autocomplete="off" />
             <p class="hint">一度入力すれば保存され、次回から自動で使われます。</p>
           </div>
+          <div class="share-block hidden" id="shareBlock">
+            <div class="share-row">
+              <div>
+                <div class="code-label">学習記録の送信</div>
+                <p class="hint" id="shareStatus"></p>
+              </div>
+              <button type="button" class="tool-toggle" id="shareToggle" aria-pressed="false" lang="ja"></button>
+            </div>
+            <button type="button" class="link-btn" id="shareInfo" lang="ja">学習記録の提供についての説明</button>
+          </div>
           <button type="button" class="btn block submit-btn" id="submitToday">今日の練習を提出</button>
           <p class="submit-msg hidden" id="submitMsg" role="status"></p>
         </div>
@@ -721,6 +759,41 @@
 
     <div id="nextDock" class="next-dock hidden">
       <div class="nd-inner"><button type="button" id="nextDockBtn" class="btn block">次へ ▶</button></div>
+    </div>
+
+    <!-- learning-log consent (shown only to learners with a teacher-issued code) -->
+    <div class="consent-overlay hidden" id="consentOverlay">
+      <div class="consent-box" role="dialog" aria-modal="true" aria-labelledby="consentTitle" lang="ja">
+        <h2 id="consentTitle">学習記録の提供について</h2>
+        <p>このアプリでの練習の記録（どの問題にどう答えたか、かかった時間、使った機能など）を、担当教員に送ってもよいかお尋ねします。</p>
+        <ul>
+          <li><b>目的</b>：授業の進め方の改善と、教材・問題の質の向上のためだけに使います。</li>
+          <li><b>成績には使いません。</b>提出は、これまでどおり「今日の練習を提出」から行ってください。</li>
+          <li><b>送るもの</b>：学習者コードと練習の記録だけです。お名前や、録音した音声は送りません。</li>
+          <li><b>送らなくても</b>、アプリはこれまでどおりすべて使えます。不利益はありません。</li>
+          <li>あとから「記録」タブで、いつでも送信をやめられます。</li>
+        </ul>
+        <details>
+          <summary>詳しい説明を読む</summary>
+          <h3>1. 集める記録</h3>
+          <p>練習した課と日時、選んだ答え（最初に選んだもの）、答えるまでの時間と回数、ヒント・再生・録音ボタンを使ったかどうか、「先に話す」「耳だけ」などの設定、スピーキングの自己評価、端末ごとの識別番号（ランダムな英数字）。</p>
+          <h3>2. 集めない記録</h3>
+          <p>氏名・学籍番号・メールアドレス、録音した音声、位置情報。</p>
+          <h3>3. 使い方</h3>
+          <p>担当教員とTAが、授業の進め方と教材の改善のために使います。間違いが多い問題を直したり、説明を足したりするのに役立てます。改善の報告などで結果を紹介する場合は、個人が分からない集計の形でのみ扱います。</p>
+          <h3>4. 保管</h3>
+          <p>担当教員が管理するスプレッドシートに保管し、受講年度が終わってから1年後に削除します。閲覧できるのは担当教員とTAです。</p>
+          <h3>5. 送信をやめる・削除を求める</h3>
+          <p>「記録」タブでいつでも送信をやめられます。すでに送った記録の削除を希望する場合は、学習者コードを添えて下記までご連絡ください。</p>
+          <h3>問い合わせ先</h3>
+          <p>東北大学 金鉉哲研究室（kimhc@tohoku.ac.jp）</p>
+        </details>
+        <div class="consent-actions">
+          <button type="button" class="btn sub block" id="consentYes">同意して送信する</button>
+          <button type="button" class="btn sub block" id="consentNo">送信しない</button>
+          <button type="button" class="btn sub block hidden" id="consentClose">閉じる</button>
+        </div>
+      </div>
     </div>
 
     <nav class="tabbar" aria-label="メインメニュー">
@@ -772,11 +845,15 @@
               if (typeof s.evSent !== "number") s.evSent = 0;
               if (typeof s.clientId !== "string" || !s.clientId) s.clientId = newClientId();
               if (typeof s.consent !== "boolean") s.consent = false;
+              /* consent answer: which wording version, when, for which code */
+              if (typeof s.consentVer !== "number") s.consentVer = 0;
+              if (typeof s.consentAt !== "number") s.consentAt = 0;
+              if (typeof s.consentCode !== "string") s.consentCode = "";
               return s;
             }
           } catch (e) {}
           return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "", speakFirst: true, ear: false, theme: "auto", fast5: false,
-                   events: [], evSeq: 0, evSent: 0, clientId: newClientId(), consent: false };
+                   events: [], evSeq: 0, evSent: 0, clientId: newClientId(), consent: false, consentVer: 0, consentAt: 0, consentCode: "" };
         }
         /* Anonymous per-browser id: tells the admin when one learner code
            is used on several devices. Not linked to any personal data. */
@@ -841,7 +918,7 @@
         }
         var evSending = false;
         function flushEvents() {
-          if (!EV_ENDPOINT || state.consent !== true || !state.learnerCode || evSending) return;
+          if (!EV_ENDPOINT || !canSend() || evSending) return;
           var list = unsentEvents().slice(0, 300);
           if (!list.length) return;
           evSending = true;
@@ -858,10 +935,92 @@
             .then(function () { evSending = false; });
         }
         function beaconEvents() {
-          if (!EV_ENDPOINT || state.consent !== true || !state.learnerCode || !navigator.sendBeacon) return;
+          if (!EV_ENDPOINT || !canSend() || !navigator.sendBeacon) return;
           var list = unsentEvents().slice(0, 300);
           if (list.length) { try { navigator.sendBeacon(EV_ENDPOINT, evPayload(list)); } catch (e) {} }
         }
+
+        /* ---------- learning-log consent ----------
+           Asked only of learners with a teacher-issued code (given in the
+           URL as ?c=CODE, or typed in 記録). The answer is tied to the
+           wording version (CONSENT_VER) and to the code: changing either
+           asks again. Saying no, or withdrawing later, never limits any
+           feature. Raise CONSENT_VER whenever the wording changes. */
+        var CONSENT_VER = 1;
+        var CODE_RE = /^[A-Za-z0-9\-]{3,30}$/;
+        /* nothing is asked or shown until a receiver is configured, so
+           learners are never asked about sending that cannot happen */
+        function codeOk() { return !!EV_ENDPOINT && CODE_RE.test(state.learnerCode || ""); }
+        function canSend() {
+          return state.consent === true && codeOk() &&
+            state.consentVer === CONSENT_VER && state.consentCode === state.learnerCode;
+        }
+        function needsConsent() {
+          return codeOk() && (state.consentVer !== CONSENT_VER || state.consentCode !== state.learnerCode);
+        }
+        function openConsent() {
+          var answered = !needsConsent();
+          $("consentClose").classList.toggle("hidden", !answered);
+          $("consentOverlay").classList.remove("hidden");
+          setTimeout(function () { try { $("consentYes").focus(); } catch (e) {} }, 0);
+        }
+        function closeConsent() { $("consentOverlay").classList.add("hidden"); }
+        function setConsent(on) {
+          state.consent = !!on;
+          state.consentVer = CONSENT_VER;
+          state.consentAt = Date.now();
+          state.consentCode = state.learnerCode;
+          logEvent("consent", { on: !!on, cver: CONSENT_VER });
+          save();
+          closeConsent();
+          renderShare();
+          if (on) flushEvents();
+        }
+        function renderShare() {
+          var block = $("shareBlock");
+          if (!block) return;
+          block.classList.toggle("hidden", !codeOk());
+          var on = canSend();
+          var btn = $("shareToggle");
+          btn.textContent = on ? "送信する" : "送信しない";
+          btn.classList.toggle("on", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          var st = "";
+          if (on) {
+            var d = new Date(state.consentAt);
+            st = (d.getMonth() + 1) + "月" + d.getDate() + "日に同意しました。押すと送信をやめます。";
+          } else if (needsConsent()) {
+            st = "まだお答えいただいていません。押すと説明が開きます。";
+          } else {
+            st = "送信していません。押すと説明が開きます。";
+          }
+          $("shareStatus").textContent = st;
+        }
+        $("consentYes").addEventListener("click", function () { setConsent(true); });
+        $("consentNo").addEventListener("click", function () { setConsent(false); });
+        $("consentClose").addEventListener("click", closeConsent);
+        $("shareInfo").addEventListener("click", openConsent);
+        /* turning off is one tap; turning on goes through the explanation */
+        $("shareToggle").addEventListener("click", function () {
+          if (canSend()) setConsent(false);
+          else openConsent();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && !$("consentOverlay").classList.contains("hidden") && !needsConsent()) closeConsent();
+        });
+        /* ?c=CODE in the link: save the code, then remove it from the
+           address bar so it does not end up in screenshots or shared links */
+        (function readCodeFromUrl() {
+          try {
+            var params = new URLSearchParams(location.search);
+            if (!params.has("c")) return;
+            var c = (params.get("c") || "").trim();
+            if (CODE_RE.test(c) && c !== state.learnerCode) { state.learnerCode = c; save(); }
+            params.delete("c");
+            var q = params.toString();
+            history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+          } catch (e) {}
+        })();
 
         /* ---------- helpers ---------- */
         function $(id) { return document.getElementById(id); }
@@ -2275,6 +2434,7 @@
         /* ---------- records ---------- */
         function renderRecords() {
           $("learnerCode").value = state.learnerCode || "";
+          renderShare();
           var doneCount = Object.keys(state.lessons).filter(function (n) {
             return state.lessons[n] && state.lessons[n].best != null;
           }).length;
@@ -2430,6 +2590,11 @@
           state.learnerCode = $("learnerCode").value.trim();
           save();
           $("submitMsg").classList.add("hidden");
+          renderShare();
+        });
+        /* a newly typed code is asked about once typing is done */
+        $("learnerCode").addEventListener("change", function () {
+          if (needsConsent()) openConsent();
         });
         $("submitToday").addEventListener("click", function () {
           var code = (state.learnerCode || "").trim();
@@ -2461,6 +2626,7 @@
 
         /* ---------- init ---------- */
         renderHome();
+        if (needsConsent()) openConsent();
       })();
     </script>
   </body>

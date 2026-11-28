@@ -51,15 +51,26 @@ python3 -m http.server 8000
 | `run_end` | 결과 화면 | `score` `ok` `total` `elapsed_s`(벽시계) `active_s`(화면이 보이는 동안만) `replays` `reveals`(耳だけ에서 문자 확인 횟수) |
 | `run_quit` | 결과 화면 전에 나감 | `pos`/`len`(멈춘 위치) `why`(leave/restart/close) `elapsed_s` `active_s` |
 | `speak` | スピーキング 자기평가 버튼 | `n` `idx` `level` `prev`(직전 평가) `rec` |
+| `consent` | 동의 화면에서 답했을 때·철회했을 때 | `on`, `cver`(문안 버전) |
 
 - 녹음 음성 자체는 지금도 기기 밖으로 나가지 않는다. 로그에는 녹음 여부(`rec`)만 남는다.
 
-### 전송 (2단계, 현재 꺼져 있음)
+### 전송 (현재 꺼져 있음 — `EV_ENDPOINT`만 넣으면 켜진다)
 
-- `EV_ENDPOINT`가 빈 문자열이거나 `state.consent !== true`이거나 학습자 코드가 없으면 아무것도 보내지 않는다. **현재 동의 화면이 없으므로 전송은 일어나지 않는다.**
-- 켜는 순서: ① `admin/gas_receiver.gs`를 스프레드시트의 Apps Script에 배포(파일 머리말 참고) ② 발행된 `/exec` URL을 `EV_ENDPOINT`에 넣는다 ③ 수집 항목·목적·거부 가능성을 일본어로 설명하는 동의 화면을 만들고, 동의 시 `state.consent = true`. 연구에 쓸 가능성이 있으면 ③의 문구는 윤리심사 승인 내용과 맞출 것.
+- 보내는 조건: `EV_ENDPOINT`가 있고, 학습자 코드가 형식(`^[A-Za-z0-9-]{3,30}$`)에 맞고, 현재 문안 버전(`CONSENT_VER`)과 현재 코드에 대해 동의했을 때(`canSend()`). 하나라도 빠지면 보내지 않는다.
+- 켜는 순서: ① `admin/gas_receiver.gs`를 스프레드시트의 Apps Script에 배포(파일 머리말 참고) ② 발행된 `/exec` URL을 `EV_ENDPOINT`에 넣고 push. 이 순간부터 코드가 있는 학습자에게 동의 화면이 뜬다.
 - 송신: 탭 전환·결과 화면에서 `flushEvents()`(fetch, `text/plain`), 화면이 숨겨질 때·페이지를 닫을 때 `beaconEvents()`(sendBeacon). 300건씩.
 - 중복 방지: 서버가 기기(`clientId`)별 최대 `seq`를 기억하고 그 이하는 버린다. 응답의 `maxSeq`를 `evSent`로 저장한다. 같은 이벤트를 다시 보내도 두 번 기록되지 않는다.
+
+
+### 동의 화면 (2026-11 추가)
+
+- 용도: 수업 관리와 교재·문항 품질 향상. **성적에는 쓰지 않는다**(제출은 기존 Google Form). 보관은 수강 연도 종료 후 1년, 열람은 담당 교원과 TA, 문의처는 東北大学 金鉉哲研究室（kimhc@tohoku.ac.jp）.
+- `EV_ENDPOINT`가 비어 있으면 동의 화면도 記録 탭의 「学習記録の送信」 줄도 나타나지 않는다(보낼 수 없는 것에 동의를 묻지 않기 위해).
+- 학습자 코드 배포: 링크에 `?c=코드`를 붙인다(예: `https://titan-boy.github.io/hanaseru-roleplay/?c=T26A-014`). 코드를 저장한 뒤 주소창에서 지운다. 記録 탭에서 직접 입력해도 된다(입력을 마치면 동의 화면).
+- 저장 필드: `consent`(true/false), `consentVer`(답한 문안 버전), `consentAt`(시각), `consentCode`(답할 때의 코드). 코드가 바뀌거나 `CONSENT_VER`를 올리면 다시 묻는다. **문안을 고칠 때는 반드시 `CONSENT_VER`를 올릴 것.**
+- 동의·철회는 `consent` 이벤트(`on`, `cver`)로도 남는다. 철회는 記録 탭 토글 한 번, 다시 켜기는 설명 화면을 거친다. 「同意」와 「送信しない」 버튼은 같은 모양(동의 쪽으로 유도하지 않기 위해).
+- 형식에 맞지 않는 코드(한자 등)를 쓰는 학습자에게는 묻지 않고 보내지도 않는다. 수신 스크립트의 `CODE_PATTERN`과 같은 규칙.
 
 ## 지켜야 할 설계 원칙
 
