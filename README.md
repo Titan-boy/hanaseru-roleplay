@@ -35,6 +35,32 @@ python3 -m http.server 8000
   - URL 베이스: `https://docs.google.com/forms/d/e/1FAIpQLScB5XILRtSJUj7GfVPeZEGJ85PEBzwTCIUNWXOPmXQMT03EzQ/viewform`
   - `entry.164976453` = 학습자 코드, `entry.855104825` = 요약 문장 (둘 다 encodeURIComponent 적용, `?usp=pp_url&...`)
 
+## 学習ログ (관리자용 이벤트 로그, 2026-11 추가)
+
+학습 과정을 문항 단위로 분석하기 위한 데이터. UI는 이 로그를 읽지 않는다(데이터 전용).
+
+- 저장 위치: `kakeru_v1` 안의 `state.events` (배열). 함께 추가된 필드: `evSeq`(마지막 일련번호), `evSent`(서버가 받은 마지막 일련번호), `clientId`(브라우저별 익명 ID, 한 코드를 여러 기기에서 쓰는지 판별용), `consent`(전송 동의, 기본 false). 기존 기록에는 마이그레이션으로 빈 값이 들어가며 다른 데이터는 건드리지 않는다.
+- 최대 5,000건(`EV_MAX`), 넘으면 오래된 것부터 지운다. 1건 약 250바이트.
+- 공통 필드: `seq` `v`(스키마 버전) `ts`(밀리초) `d`(현지 날짜) `type`. 런 안의 이벤트에는 `sid`(런 ID) `n`(과) `mode`(full/keyword/review)와 그 순간의 지원 설정 `sf`(先に話す) `ear`(耳だけ) `jp`(日本語訳) `spd`(재생 속도)가 붙는다.
+
+| type | 기록 시점 | 주요 필드 |
+|---|---|---|
+| `run_start` | 런 시작 | `fast5`(키워드 모드), `review_n`(복습 문항 수) |
+| `choice` | 3지선다 한 턴이 끝났을 때(정답 선택 또는 교정 카드의 次へ) | `idx`, `first_ok`(첫 선택 정오), `picked`(첫 선택 텍스트), `tries`(선택 횟수), `skipped`(정답을 고르지 않고 넘김), `rt_ms`(선택지 표시→첫 탭), `sf_ms`(先に話す 단계 시간), `hint`(일본어 힌트 사용), `rec`(녹음함), `replays`(학습자가 누른 재생 횟수) |
+| `kw` | 키워드 모드 한 턴 | `idx`, `said`, `ms`/`fast`/`norec`(5초 챌린지), `rec`, `rt_ms`, `replays` |
+| `run_end` | 결과 화면 | `score` `ok` `total` `elapsed_s`(벽시계) `active_s`(화면이 보이는 동안만) `replays` `reveals`(耳だけ에서 문자 확인 횟수) |
+| `run_quit` | 결과 화면 전에 나감 | `pos`/`len`(멈춘 위치) `why`(leave/restart/close) `elapsed_s` `active_s` |
+| `speak` | スピーキング 자기평가 버튼 | `n` `idx` `level` `prev`(직전 평가) `rec` |
+
+- 녹음 음성 자체는 지금도 기기 밖으로 나가지 않는다. 로그에는 녹음 여부(`rec`)만 남는다.
+
+### 전송 (2단계, 현재 꺼져 있음)
+
+- `EV_ENDPOINT`가 빈 문자열이거나 `state.consent !== true`이거나 학습자 코드가 없으면 아무것도 보내지 않는다. **현재 동의 화면이 없으므로 전송은 일어나지 않는다.**
+- 켜는 순서: ① `admin/gas_receiver.gs`를 스프레드시트의 Apps Script에 배포(파일 머리말 참고) ② 발행된 `/exec` URL을 `EV_ENDPOINT`에 넣는다 ③ 수집 항목·목적·거부 가능성을 일본어로 설명하는 동의 화면을 만들고, 동의 시 `state.consent = true`. 연구에 쓸 가능성이 있으면 ③의 문구는 윤리심사 승인 내용과 맞출 것.
+- 송신: 탭 전환·결과 화면에서 `flushEvents()`(fetch, `text/plain`), 화면이 숨겨질 때·페이지를 닫을 때 `beaconEvents()`(sendBeacon). 300건씩.
+- 중복 방지: 서버가 기기(`clientId`)별 최대 `seq`를 기억하고 그 이하는 버린다. 응답의 `maxSeq`를 `evSent`로 저장한다. 같은 이벤트를 다시 보내도 두 번 기록되지 않는다.
+
 ## 지켜야 할 설계 원칙
 
 1. **UI 언어**: 조작·안내·결과 확인 문구는 전부 일본어. 연습 콘텐츠(회화 대사, 선택지, 패턴 표기, 발음 포인트의 한국어 단어)는 한국어. 학습자가 일본인이기 때문이다.

@@ -765,14 +765,102 @@
               if (typeof s.ear !== "boolean") s.ear = false;
               if (s.theme !== "light" && s.theme !== "dark") s.theme = "auto";
               if (typeof s.fast5 !== "boolean") s.fast5 = false;
+              /* learning event log (added 2026-11): older records start
+                 with an empty log; nothing already saved is touched */
+              if (!Array.isArray(s.events)) s.events = [];
+              if (typeof s.evSeq !== "number") s.evSeq = 0;
+              if (typeof s.evSent !== "number") s.evSent = 0;
+              if (typeof s.clientId !== "string" || !s.clientId) s.clientId = newClientId();
+              if (typeof s.consent !== "boolean") s.consent = false;
               return s;
             }
           } catch (e) {}
-          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "", speakFirst: true, ear: false, theme: "auto", fast5: false };
+          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "", speakFirst: true, ear: false, theme: "auto", fast5: false,
+                   events: [], evSeq: 0, evSent: 0, clientId: newClientId(), consent: false };
+        }
+        /* Anonymous per-browser id: tells the admin when one learner code
+           is used on several devices. Not linked to any personal data. */
+        function newClientId() {
+          var s = "";
+          for (var i = 0; i < 12; i++) s += "abcdefghijkmnpqrstuvwxyz23456789".charAt(Math.floor(Math.random() * 32));
+          return s;
         }
         var state = loadState();
         function save() {
           try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        /* ---------- learning event log (admin data) ----------
+           One event per learner action, kept in state.events so the
+           admin can analyse practice item by item (which choice was
+           picked first, how long it took, which supports were on).
+           The UI never reads this log; it is data only.
+           Types: run_start / choice / kw / run_end / run_quit / speak.
+           Events carry an increasing `seq`; the oldest are dropped past
+           EV_MAX so localStorage stays small (~250 bytes per event).
+           Sending is OFF until EV_ENDPOINT is set AND the learner has
+           agreed (state.consent === true) — see README 「学習ログ」. */
+        var EV_VER = 1;
+        var EV_MAX = 5000;
+        var EV_ENDPOINT = "";
+        function logEvent(type, data) {
+          try {
+            state.evSeq++;
+            var e = { seq: state.evSeq, v: EV_VER, ts: Date.now(), d: todayKey(), type: type };
+            if (run) {
+              e.sid = run.sid; e.n = run.scene.n; e.mode = run.mode;
+              /* support settings at the moment of the action */
+              e.sf = state.speakFirst; e.ear = state.ear; e.jp = state.jp; e.spd = state.speed;
+            }
+            if (data) Object.keys(data).forEach(function (k) { if (data[k] !== undefined) e[k] = data[k]; });
+            state.events.push(e);
+            if (state.events.length > EV_MAX) state.events.splice(0, state.events.length - EV_MAX);
+            save();
+          } catch (err) {}
+        }
+        function newSid() { return Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+        /* Active time of the current run: counts only while the page is
+           visible, so a phone left on the table is not practice time. */
+        function runActiveSec() {
+          if (!run) return 0;
+          var ms = run.activeMs + (run.visAt != null ? Date.now() - run.visAt : 0);
+          return Math.round(ms / 1000);
+        }
+        /* A run left before its result screen: record where it stopped. */
+        function logRunQuit(why) {
+          if (!run || run.done || run.quitLogged) return;
+          run.quitLogged = true;
+          logEvent("run_quit", { pos: run.pos, len: run.scene.script.length, why: why,
+            elapsed_s: Math.round((Date.now() - run.startAt) / 1000), active_s: runActiveSec(), replays: run.replays });
+        }
+        function unsentEvents() {
+          return state.events.filter(function (e) { return e.seq > state.evSent; });
+        }
+        function evPayload(list) {
+          return JSON.stringify({ app: "hanaseru-roleplay", code: state.learnerCode, client: state.clientId, events: list });
+        }
+        var evSending = false;
+        function flushEvents() {
+          if (!EV_ENDPOINT || state.consent !== true || !state.learnerCode || evSending) return;
+          var list = unsentEvents().slice(0, 300);
+          if (!list.length) return;
+          evSending = true;
+          /* text/plain keeps this a simple request (no CORS preflight),
+             which Apps Script web apps accept. The server answers with
+             the highest seq it holds for this client; resending is safe
+             because the server skips seqs it already has. */
+          fetch(EV_ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: evPayload(list) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (j && j.ok && typeof j.maxSeq === "number" && j.maxSeq > state.evSent) { state.evSent = j.maxSeq; save(); }
+            })
+            .catch(function () {})
+            .then(function () { evSending = false; });
+        }
+        function beaconEvents() {
+          if (!EV_ENDPOINT || state.consent !== true || !state.learnerCode || !navigator.sendBeacon) return;
+          var list = unsentEvents().slice(0, 300);
+          if (list.length) { try { navigator.sendBeacon(EV_ENDPOINT, evPayload(list)); } catch (e) {} }
         }
 
         /* ---------- helpers ---------- */
@@ -984,7 +1072,7 @@
           a.addEventListener("click", function () { playSelf(url); });
           var b = el("button", "mini-btn", "▶ お手本");
           b.type = "button"; b.lang = "ja";
-          b.addEventListener("click", function () { try { selfAudio.pause(); } catch (e) {} playSrc(audioFile(n, idx)); });
+          b.addEventListener("click", function () { countReplay(); try { selfAudio.pause(); } catch (e) {} playSrc(audioFile(n, idx)); });
           row.appendChild(a);
           row.appendChild(b);
           return row;
@@ -1004,8 +1092,14 @@
           var b = el("button", "play-btn", "▶");
           b.type = "button";
           b.setAttribute("aria-label", label || "音声を聞く");
-          b.addEventListener("click", function () { playSrc(src); });
+          b.addEventListener("click", function () { countReplay(); playSrc(src); });
           return b;
+        }
+        /* learner-pressed plays only (automatic plays are not counted) */
+        function countReplay() {
+          if (!run) return;
+          run.replays++;
+          if (run.item) run.item.replays++;
         }
 
         /* ---------- speed toggle ---------- */
@@ -1134,7 +1228,14 @@
         document.addEventListener("visibilitychange", function () {
           if (document.hidden) flushSpeakTime();
           else if (currentView === "speak") speakEnterAt = Date.now();
+          if (run) {
+            if (document.hidden) { if (run.visAt != null) { run.activeMs += Date.now() - run.visAt; run.visAt = null; } }
+            else if (run.visAt == null) run.visAt = Date.now();
+          }
+          if (document.hidden) beaconEvents();
         });
+        /* closing the tab mid-run: keep the stop point */
+        window.addEventListener("pagehide", function () { logRunQuit("close"); beaconEvents(); });
 
         function clearRunTimers() {
           if (!run) return;
@@ -1148,7 +1249,9 @@
           if (v === "speak") speakEnterAt = Date.now();
           currentView = v;
           clearRunTimers();
+          logRunQuit("leave");
           run = null;
+          flushEvents();
           hideDock();
           try { audio.pause(); } catch (e) {}
           ["home", "scene", "speak", "records"].forEach(function (name) {
@@ -1359,7 +1462,19 @@
           document.querySelectorAll("nav.tabbar button").forEach(function (b) {
             b.classList.remove("on");
           });
+          /* starting a new run from inside another one (e.g. 復習 on a
+             result screen) — an unfinished previous run is a quit */
+          logRunQuit("restart");
+          clearRunTimers();
           run = {
+            sid: newSid(),
+            activeMs: 0,
+            visAt: document.hidden ? null : Date.now(),
+            replays: 0,
+            reveals: 0,
+            item: null,
+            done: false,
+            quitLogged: false,
             scene: sc,
             mode: mode,
             reviewSet: null,
@@ -1379,6 +1494,7 @@
             run.reviewSet = {};
             reviewIdxs.forEach(function (i) { run.reviewSet[i] = true; });
           }
+          logEvent("run_start", { fast5: mode === "keyword" ? state.fast5 : undefined, review_n: reviewIdxs ? reviewIdxs.length : undefined });
           setSceneChrome(sc, mode === "keyword" ? "🔑 キーワードモード" : mode === "review" ? "間違えた文の復習" : "ロールプレイ");
           $("fast5Toggle").classList.toggle("hidden", mode !== "keyword");
           $("sceneIntro").innerHTML = "";
@@ -1417,6 +1533,8 @@
           run.attempted = false;
           run.firstWrong = null;
           run.cardShown = false;
+          /* per-turn measurements for the event log */
+          run.item = { idx: idx, at: Date.now(), optsAt: null, firstMs: null, firstPick: null, tries: 0, hint: false, replays: 0 };
           if (item.t === "line") {
             run.phase = "line";
             renderLine(item, idx);
@@ -1464,7 +1582,10 @@
             earHint.lang = "ja";
             bubble.appendChild(earHint);
             bubble.addEventListener("click", function () {
-              if (state.ear) bubble.classList.add("revealed");
+              if (state.ear) {
+                if (run && !bubble.classList.contains("revealed")) run.reveals++;
+                bubble.classList.add("revealed");
+              }
             });
           }
           var jp = makeJpLine(item.jp != null ? item.jp : item.correct_jp);
@@ -1549,6 +1670,7 @@
           hintBtn.type = "button";
           hintBtn.lang = "ja";
           hintBtn.addEventListener("click", function () {
+            if (run && run.token === tk && run.item) run.item.hint = true;
             hintLine.classList.remove("hidden");
             hintBtn.remove();
             scrollEnd(box);
@@ -1601,18 +1723,46 @@
           });
           chat.appendChild(choices);
           run.currentChoices = choices;
+          if (run.item) run.item.optsAt = Date.now();
           scrollEnd(choices);
+        }
+
+        /* One `choice` event per turn, written when the turn is settled
+           (correct pick or 次へ from the correction card). */
+        function logChoice(idx, skipped) {
+          var it = run.item || {};
+          logEvent("choice", {
+            idx: idx,
+            first_ok: it.firstPick === null ? undefined : it.firstOk,
+            picked: it.firstPick,
+            tries: it.tries,
+            skipped: skipped,
+            rt_ms: it.firstMs,
+            sf_ms: it.optsAt ? it.optsAt - it.at : undefined,
+            hint: it.hint,
+            rec: !!(run.rec && run.rec.idx === idx),
+            replays: it.replays
+          });
         }
 
         function pickChoice(opt, btn, choicesEl, item, idx) {
           if (!run || run.phase !== "choice") return;
           var sc = run.scene;
+          if (run.item) {
+            run.item.tries++;
+            if (run.item.firstPick === null) {
+              run.item.firstPick = opt.text;
+              run.item.firstOk = !!opt.ok;
+              run.item.firstMs = run.item.optsAt ? Date.now() - run.item.optsAt : null;
+            }
+          }
           if (opt.ok) {
             run.phase = "feedback";
             choicesEl.remove();
             if (run.cardBar) { run.cardBar.remove(); run.cardBar = null; }
             run.cardBtn = null;
             run.results.push({ idx: idx, ok: !run.attempted, wrongText: run.firstWrong });
+            logChoice(idx, false);
             postMyBubble(item, idx);
             playSrc(audioFile(sc.n, idx));
             var fb = el("div", "feedback good");
@@ -1685,6 +1835,7 @@
           if (run.cardBar) { run.cardBar.remove(); run.cardBar = null; }
           run.cardBtn = null;
           run.results.push({ idx: idx, ok: false, wrongText: run.firstWrong });
+          logChoice(idx, true);
           postMyBubble(item, idx);
           advance();
         }
@@ -1780,6 +1931,12 @@
             }
           }
           run.results.push(res);
+          logEvent("kw", {
+            idx: idx, said: said, ms: res.ms, fast: res.fast, norec: res.norec,
+            rec: !!(run.rec && run.rec.idx === idx),
+            rt_ms: run.item ? Date.now() - run.item.at : undefined,
+            replays: run.item ? run.item.replays : undefined
+          });
           if (!said) recordCard(sc, idx, KW_MISS_WRONG);
           postMyBubble(item, idx);
           playSrc(audioFile(sc.n, idx));
@@ -1890,7 +2047,12 @@
             rec2.last = todayKey();
             state.lessons[sc.n] = rec2;
           }
+          logEvent("run_end", { score: score, ok: okCount, total: totalChoices, elapsed_s: elapsed,
+            active_s: runActiveSec(), replays: run.replays, reveals: run.reveals,
+            fast5: mode === "keyword" ? state.fast5 : undefined });
+          run.done = true;
           save();
+          flushEvents();
 
           var footer = $("sceneFooter");
           footer.innerHTML = "";
@@ -2092,6 +2254,9 @@
                   b.type = "button";
                   b.setAttribute("aria-pressed", level === lv.id ? "true" : "false");
                   b.addEventListener("click", function () {
+                    /* dated self-check: state.spoken keeps only the latest
+                       level, the event log keeps every rating with its time */
+                    logEvent("speak", { n: n, idx: idx, level: lv.id, prev: level || undefined, rec: !!speakRecs[key] });
                     state.spoken[key] = lv.id;
                     save();
                     renderSpeak();
