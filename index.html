@@ -1143,7 +1143,41 @@
            One recording at a time. The mic is opened per recording and
            closed when it stops, so no recording indicator lingers. */
         var AC = window.AudioContext || window.webkitAudioContext;
-        var REC_OK = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && AC);
+        /* Microphone access, including the old prefixed API some in-app
+           browsers still expose. */
+        function getMic() {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            return navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+          var legacy = navigator.getUserMedia || navigator.webkitGetUserMedia;
+          if (legacy) {
+            return new Promise(function (ok, ng) { legacy.call(navigator, { audio: true }, ok, ng); });
+          }
+          var e = new Error("nomic");
+          e.name = "NoMicAPI";
+          return Promise.reject(e);
+        }
+        /* The button is always shown; whether recording works is only
+           known when it is tried. REC_OK is the best guess, used for the
+           5秒チャレンジ fallback only. */
+        var REC_OK = !!(AC && ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || navigator.getUserMedia || navigator.webkitGetUserMedia));
+        var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var IS_INAPP_IOS = IS_IOS && /CriOS|FxiOS|EdgiOS|Line\/|Instagram|FBAN|FBAV|GSA\//.test(navigator.userAgent);
+        function micErrorText(err) {
+          var name = (err && err.name) || "";
+          if (name === "NotAllowedError" || name === "PermissionDeniedError" || name === "SecurityError") {
+            return IS_IOS
+              ? "マイクが許可されていません。iPhoneの「設定」→ このブラウザ → マイク をオンにして、ページを開き直してください"
+              : "マイクが許可されていません。ブラウザの設定でマイクを許可してください";
+          }
+          if (name === "NotFoundError" || name === "DevicesNotFoundError") return "マイクが見つかりません";
+          if (name === "NoMicAPI" || name === "NoAudioContext") {
+            return IS_INAPP_IOS
+              ? "このブラウザはマイクを使えません。iPhoneではSafariで開いてください"
+              : "このブラウザでは録音できません。SafariまたはChromeで開いてください";
+          }
+          return "録音を始められませんでした（" + (name || "error") + "）。Safariで開くとうまくいくことがあります";
+        }
         function encodeWav(bufs, rate) {
           var len = 0;
           bufs.forEach(function (b) { len += b.length; });
@@ -1179,12 +1213,7 @@
         function makeRecorder(opts) {
           opts = opts || {};
           var row = el("div", "rec-row");
-          if (!REC_OK) {
-            var na = el("span", "rec-msg", "このブラウザでは録音できません。SafariまたはChromeで開くと録音できます");
-            na.lang = "ja";
-            row.appendChild(na);
-            return row;
-          }
+
           var url = opts.url || null;
           var recBtn = el("button", "mini-btn rec-btn", "");
           recBtn.type = "button";
@@ -1208,10 +1237,10 @@
             msg.textContent = "";
             /* The AudioContext is created inside the tap itself: iPhone only
                lets audio start from a user gesture. */
-            var ctx;
-            try { ctx = new AC(); if (ctx.resume) ctx.resume(); } catch (e) { ctx = null; }
-            if (!ctx) { msg.textContent = "このブラウザでは録音できません。Safariで開いてください"; idle(); return; }
-            navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            var ctx = null;
+            try { if (AC) { ctx = new AC(); if (ctx.resume) ctx.resume(); } } catch (e) { ctx = null; }
+            if (!ctx) { msg.textContent = micErrorText({ name: "NoAudioContext" }); idle(); return; }
+            getMic().then(function (stream) {
               var bufs = [];
               var src = ctx.createMediaStreamSource(stream);
               var proc = ctx.createScriptProcessor(4096, 1, 1);
@@ -1254,9 +1283,9 @@
                 if (sec >= 20) finish();
               }, 100);
               if (opts.onStart) opts.onStart();
-            }).catch(function () {
+            }).catch(function (err) {
               try { ctx.close(); } catch (e) {}
-              msg.textContent = "マイクが使えません（ブラウザの設定でマイクを許可してください）";
+              msg.textContent = micErrorText(err);
               idle();
             });
           });
