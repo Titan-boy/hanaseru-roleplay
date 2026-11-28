@@ -46,13 +46,14 @@ python3 -m http.server 8000
 | type | 기록 시점 | 주요 필드 |
 |---|---|---|
 | `run_start` | 런 시작 | `fast5`(키워드 모드), `review_n`(복습 문항 수) |
-| `choice` | 3지선다 한 턴이 끝났을 때(정답 선택 또는 교정 카드의 次へ) | `idx`, `first_ok`(첫 선택 정오), `picked`(첫 선택 텍스트), `tries`(선택 횟수), `skipped`(정답을 고르지 않고 넘김), `rt_ms`(선택지 표시→첫 탭), `sf_ms`(先に話す 단계 시간), `hint`(일본어 힌트 사용), `rec`(녹음함), `replays`(학습자가 누른 재생 횟수) |
+| `choice` | 3지선다 한 턴이 끝났을 때(정답 선택 또는 교정 카드의 次へ) | `idx`, `first_ok`(첫 선택 정오), `picked`(첫 선택 텍스트), `tries`(선택 횟수), `skipped`(정답을 고르지 않고 넘김), `rt_ms`(선택지 표시→첫 탭), `sf_ms`(先に話す 단계 시간), `hint`(일본어 힌트 표시. 2026-11-28부터 先に話す에서는 힌트를 처음부터 보여 주므로 항상 true. 그 전 데이터는 버튼을 눌렀을 때만 true), `rec`(녹음함), `replays`(학습자가 누른 재생 횟수) |
 | `kw` | 키워드 모드 한 턴 | `idx`, `said`, `ms`/`fast`/`norec`(5초 챌린지), `rec`, `rt_ms`, `replays` |
 | `run_end` | 결과 화면 | `score` `ok` `total` `elapsed_s`(벽시계) `active_s`(화면이 보이는 동안만) `replays` `reveals`(耳だけ에서 문자 확인 횟수) |
 | `run_quit` | 결과 화면 전에 나감 | `pos`/`len`(멈춘 위치) `why`(leave/restart/close) `elapsed_s` `active_s` |
 | `speak` | スピーキング 자기평가 버튼 | `n` `idx` `level` `prev`(직전 평가) `rec` |
 | `consent` | 동의 화면에서 답했을 때·철회했을 때 | `on`, `cver`(문안 버전) |
 
+- `sf_ms`(先に話す 단계 시간)의 최소값은 대기 시간에 따라 달라진다: 2026-11-28부터 7초(`SF_WAIT`), 그 전 3초. 기간을 나눠서 분석할 것.
 - 녹음 음성 자체는 지금도 기기 밖으로 나가지 않는다. 로그에는 녹음 여부(`rec`)만 남는다.
 
 ### 전송 (현재 꺼져 있음 — `EV_ENDPOINT`만 넣으면 켜진다)

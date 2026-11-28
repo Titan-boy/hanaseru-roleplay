@@ -304,7 +304,6 @@
       /* 先に話す: speaking prompt shown before the choices */
       .sf-count { font-size: 15px; font-weight: 800; color: var(--coral-deep); }
       .sf-hint { font-size: 15px; font-weight: 600; background: var(--lemon-soft); border: 2px solid var(--lemon); border-radius: 14px; padding: 10px 14px; }
-      .sf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
       /* 録音して比べる */
       .rec-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
       .rec-btn { border: 2px solid var(--coral); color: var(--coral-deep); background: var(--surface); }
@@ -1800,9 +1799,12 @@
         }
 
         /* 先に話す: before the choices appear, the learner says Yuki's line
-           out loud. The way on is the dock (the one red button that is
-           always in reach); it unlocks after a short countdown so the
-           learner cannot tap straight through. */
+           out loud. The Japanese meaning (hint) is shown from the start, so
+           the learner knows what to say at once, and the dock (the one red
+           button that is always in reach) unlocks after SF_WAIT seconds —
+           time to try the line before checking it. (Until 2026-11-28 the
+           hint sat behind a button and the wait was 3 s.) */
+        var SF_WAIT = 7;
         function renderChoice(item, idx) {
           hideDock();
           if (state.speakFirst) { renderSpeakFirst(item, idx); return; }
@@ -1814,32 +1816,21 @@
           var lab = el("div", "clabel", "🗣 まずユキになって、韓国語で声に出して言ってみましょう");
           lab.lang = "ja";
           box.appendChild(lab);
+          var hintLine = el("div", "sf-hint", "💡 " + item.correct_jp);
+          hintLine.lang = "ja";
+          box.appendChild(hintLine);
+          if (run.item) run.item.hint = true;
           var count = el("div", "sf-count");
           count.lang = "ja";
           box.appendChild(count);
-          var hintLine = el("div", "sf-hint hidden", item.correct_jp);
-          hintLine.lang = "ja";
+          var tk = run.token;
           run.rec = null;
           box.appendChild(makeRecorder({
             onDone: function (url, stopAt) { if (run && run.token === tk) run.rec = { idx: idx, url: url, stopAt: stopAt }; }
           }));
-          var tk = run.token;
-          var acts = el("div", "sf-actions");
-          var hintBtn = el("button", "mini-btn", "💡 ヒント（日本語）");
-          hintBtn.type = "button";
-          hintBtn.lang = "ja";
-          hintBtn.addEventListener("click", function () {
-            if (run && run.token === tk && run.item) run.item.hint = true;
-            hintLine.classList.remove("hidden");
-            hintBtn.remove();
-            scrollEnd(box);
-          });
-          acts.appendChild(hintBtn);
-          box.appendChild(acts);
-          box.appendChild(hintLine);
           chat.appendChild(box);
           run.currentChoices = box;
-          var wait = 3;
+          var wait = SF_WAIT;
           function open() {
             if (!run || run.token !== tk || run.phase !== "choice") return;
             hideDock();
