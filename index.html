@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>旅の会話ロールプレイ</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <style>
+      /* Punctuation fix-up font. In Pretendard, the comma and a few fullwidth
+         marks (」, ！, ？, ：, （, ）, ＋) are stored as offset copies of other
+         glyphs (the comma is the apostrophe shifted down 1312 units). Some
+         mobile browsers drop that shift, so the comma renders at the top of
+         the line like a stray apostrophe floating above the sentence.
+         PunctFix ships the same Pretendard outlines with the shift baked in
+         as plain contours, so these marks sit in place in every browser.
+         It contains only the codepoints in its unicode-range; all other
+         characters fall through to the normal stacks below. */
+      @font-face {
+        font-family: "PunctFix";
+        src: url("data:application/octet-stream;base64,d09GMgABAAAAAAOMAAwAAAAABxwAAAM+AAFPGgAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgAGQKhRiEDgE2AiQDIAsUAAQgBYNXByAbrAUIngNuc7zFVTSKpqJb0fPG5zCDz/ucly9lK2ZBoj1BvsnigTj2vl+1worz3c4rrJLmbaUTbcqg0TTTBl70l/8fByEx/9fkywKOFDvSE7mlrUEGUhxJ974ObDgcUDafwYLKhgM8nG0zUiRwSRGpK46fpg8OAhBaYRXS0uYVBD42AP8BAACzUaGGGk06PlaUgyUwhP3s6HSgDwc4teFzACaribpEJ9V1fTghABQ2gCAAgAbAsS84EMeg9X/TWYC3FHgHgADArousAzDEAArAAizAQgALsPkBaDQWQKtG8p8QEFlmNjj/s/+vnv8jFP756wWeggi0QNB5ADnAdoAUAACADQC4CMpQwoTZWTrPJlXQXJlMXLmAijlzinzXsDA29fvcibKZk+dTndfH1R07k/zVD6tMVqR+7Iq/r18f1HGB+pdryY6nK33C6+Ih5PPVXNAZHwRh4OblpfFpIuGJfqeKrtx4U3fzZr/w2q2RzzcIk25/Buo/bg2InkZXoptYIkoCcVAoaB3PBvZkM3gX2cC+VEbF0kBZ/W/h/PjQxOoTML87tq5JEY11RYW1GgqKmmsVKMPq+VDYN46t84Q+xQ8+OQlNwyNFg9nIeG8de1XfCl8Hm6QsEwerND2nNI73Gbt4ZvPB0cLKgwkpm7Pvnp795haoUEhCkpuSZru8s+++3hiI6qwjsO/bismxlsRSa7fcTZs68qvXjRnruuq/jUW8zt3z+BGUj+R6dzWUPJOvhob1KC6uL/4dAAAEQDoLw+MGHsbKrL75LD4A4GF2TA8APNe1iIdJ1oqXFssC8FAAgABvOQvwwcQILw0R5vPiwBhFs4rVhWxzVXBR8ACTmo0YPDLkjSygj9uH0JLMARAow0dLFB5+p7LRZBAXW+2n3xC5RSwkLABgRXeoBC1TpUhVqiwW2lU2xkmVY5nHKhfjr5/mwXJNXcU5iUUu6WX/pCUXiDFM+0I4ypWnXIF0qdIUYazPkgG9yYYYntJlYbjBUrGcWm0Z0uXwE5NERVzCpEyAZKmKZYlXQJ8OQ3rMWXIUJFggS34KJCuSLEeSeAWSaBN680HMfCZEsgKF0uXKwXzYU3tLgSW4/cvqBAA=") format("woff2");
+        font-weight: 100 549;
+        font-display: swap;
+        unicode-range: U+002C, U+300D, U+FF01, U+FF08, U+FF09, U+FF0B, U+FF1A, U+FF1F;
+      }
+      @font-face {
+        font-family: "PunctFix";
+        src: url("data:application/octet-stream;base64,d09GMgABAAAAAAOMAAwAAAAABwwAAAM8AAFPGgAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgAGQKhSiELQE2AiQDIAsUAAQgBYM2ByAbqgUIHoNt83iIHPnvEzmSTJKYzxA88HrV+0nGmYWcFVgSs7dUdecKRMn6KrmCinJxIKDWyp59QLLPDgiCJP8iiR3YSEBjUi/jEsWkGPNf5WPimvoV9MDfok/6IpEWm3BxJP2mE9k9DiytrQE30Eob8HA03eYhFn6GDBsret42RgAzH37EYGl1M0YK4D8AcGyYCFJ7doudUzY8aJDhSuLNaEkCdK3xz+BElUlXLUUn9o8xDpAoQBAAHABFy1qaOKv+f0mn/jmB4VR4BwKgdCdchQAqkIAMXMgEcKGoBw4cyCCm2fpfMLHw+t9/DWZ87/+3z38IiX/++s0rgkSZrOoEHMF9RDMAUADoCZIjgo5XAods71TroLe3VxcXpYV5V9J9Vq+53br97l3V6fd30o7fuuXQzZupj3HcXnXButF5v5G3MiTh8O3bqceI6nSHCZZdi7hl1PBR3G7MTrbqrNuf2zLe3L3r0L17y9N/Jrzflv7+wYNw+P79FRlv70V7VWGVLZIVNTKbdi7GQIoBhnrQejkGZTS6ir8STJdubm3zIaP3bk1DTLWqxkzUxMRGV8doVZqmVVdr0drmxkVRHO4LF74lq70Pdn+n+E/5kQdrVxdElMfVduYnaJV1kfHxjZGJ9R4+0s59l1+tO7r3/fpdd+d32K4MdF0oHg5qp7jQ6Lb24+G56l5HROqTcjV1P059OvmydLhvPXvWduNm/fb1HJTtlXTX3q0rxeiBHPLmDTBbEzSpJEdyf/PM1kz+OwBAADHjpZVv/W7Pyv5qlI0AfBndcADwK669k4h/2YYBwwiCgQRAwHD6nxMYEaEjaQBh9Dckw9FoktSktbiSyApP4ypF1CD+ukiHZ6xJIn0TwVL2HgiUb2RTEoUR8QorFdSjnlEHDXYcJBPxJiBbGOIFB128xGiClyVb4BVeboM69CmoR79GHe5Bjjmz07buqdLBuZ9PB9UFOKTNSJExO8ybMKjfgCkBrq1MovjOSQJUGTQiQDnNTLPlaoYMsqnHMt2mlO5mTqExI3okiJUkXoYsRZq1aJKl3oReU3rZ9Og0oYem1r7pB8xHWvWaMGnQGJuAJ7UN15KypPZ/jwAAAAA=") format("woff2");
+        font-weight: 550 900;
+        font-display: swap;
+        unicode-range: U+002C, U+300D, U+FF01, U+FF08, U+FF09, U+FF0B, U+FF1A, U+FF1F;
+      }
+      :root {
+        color-scheme: light dark;
+        --bg: #fffaf3;
+        --surface: #ffffff;
+        --surface-2: #fff3e2;
+        --ink: #2b2118;
+        --ink-soft: #7a6a58;
+        --line: #f0e2cf;
+        --coral: #ff6b6b;
+        --coral-deep: #e84e4e;
+        --coral-soft: #ffe9e7;
+        --mint: #2fbf9b;
+        --mint-soft: #e2f7f0;
+        --sky: #4aa8e0;
+        --sky-soft: #e6f3fc;
+        --lemon: #f5b93f;
+        --lemon-soft: #fdf3d7;
+        --lilac: #9b7ede;
+        --lilac-soft: #f0eafd;
+        --pink: #f273a5;
+        --pink-soft: #fdeaf2;
+        --bubble-partner: #ffffff;
+        --bubble-user: #ff6b6b;
+        --shadow: 0 2px 6px rgba(120, 72, 20, .07), 0 10px 28px rgba(120, 72, 20, .06);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1d1712;
+          --surface: #2a211a;
+          --surface-2: #332820;
+          --ink: #f7ead9;
+          --ink-soft: #bfae97;
+          --line: #453627;
+          --coral: #ff8585;
+          --coral-deep: #ff9d9d;
+          --coral-soft: #45302c;
+          --mint: #4fd3ae;
+          --mint-soft: #1f3a32;
+          --sky: #6dbcf0;
+          --sky-soft: #22384a;
+          --lemon: #ffcf6b;
+          --lemon-soft: #453a1e;
+          --lilac: #bda5f2;
+          --lilac-soft: #372d4d;
+          --pink: #ff9cc2;
+          --pink-soft: #472b38;
+          --bubble-partner: #2a211a;
+          --bubble-user: #c94f4f;
+          --shadow: 0 2px 6px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PunctFix", "Pretendard Variable", Pretendard, "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+        line-height: 1.5;
+        /* The page is a vertical flex stack: the scroll area (flex:1),
+           then the next dock, then the tab bar — every layer in normal
+           flow, nothing fixed over the content. The dock and tab bar
+           take only the room they need, and the scroll area ends above
+           them, so no card text can ever slide underneath a bar. */
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      button, input, select { font-family: inherit; }
+      button { cursor: pointer; }
+      /* The one scrolling layer: it holds the header and every view,
+         and its bottom edge is the dock's top edge. overflow-x computes
+         to hidden next to the vertical scroll, so nothing inside can
+         widen the page past the phone screen either. */
+      .scroll {
+        flex: 1 1 auto; min-height: 0;
+        overflow-y: auto; overflow-x: clip;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* Small end-of-scroll room so the last card of a view rests a
+         little above the scroll area's bottom edge. */
+      .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 28px; }
+
+      /* ---------- header ---------- */
+      header.top { padding: 26px 0 6px; }
+      .tagline {
+        font-size: clamp(21px, 5.6vw, 28px);
+        font-weight: 800; letter-spacing: -.01em; line-height: 1.3; margin: 0;
+      }
+      .tagline .accent { color: var(--coral-deep); }
+      .subtitle { margin: 6px 0 0; color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+      .subtitle b { color: var(--ink); }
+      .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .jp-toggle {
+        flex: none; display: inline-flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 999px;
+        padding: 8px 14px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--ink-soft);
+      }
+      .jp-toggle .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+      .jp-toggle.on { color: var(--coral-deep); border-color: var(--coral); }
+      .jp-toggle.on .dot { background: var(--coral); }
+
+      /* ---------- generic ---------- */
+      .card {
+        background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 18px; margin-top: 16px;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+      .card .hint { margin: 0; color: var(--ink-soft); font-size: 13.5px; }
+      .jp { color: var(--ink-soft); font-size: 14px; font-weight: 500; }
+      /* Japanese text: a Japanese font must come first, otherwise 、 and 。 are
+         taken from the Korean font, where they sit high in the line and look
+         like stray commas floating above the sentence. Any element marked
+         lang="ja" gets the Japanese-first stack, so Japanese text added later
+         only needs the lang attribute; the class selectors are kept for the
+         Japanese blocks that predate the lang markup. PunctFix sits just
+         before Pretendard here too, so on systems without a Japanese font
+         the offset-copy marks listed above still render in place. */
+      [lang="ja"], .jp-line, .cc-explain, .f-explain, .points-list li,
+      .card h2, .card .hint, .subtitle, .jp-toggle, .stat .label, .week .min, .week .dow,
+      nav.tabbar button, .btn, .mini-btn, .said-btn, .speed-toggle button, .manual-form input,
+      .clabel, .f-title, .sec-title, .result-title, .result-sub, .empty, .cc-head,
+      .sp-name, .mode-label, .badge-done, .badge-kw, .badge-yet, .best,
+      .pr-info, .d-date, .d-min, .dl-main, .dl-sub, .dl-score, .s-scene,
+      .speak-count, .intro-meta, .pmeta, .s-ask, .s-jp, .s-status, .reveal-btn, .check-btn,
+      .code-label, .submit-msg, .code-block input {
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", "PunctFix", "Pretendard Variable", Pretendard, sans-serif;
+      }
+      .hidden { display: none !important; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border: none; border-radius: 999px; min-height: 50px; padding: 12px 22px;
+        font-size: 16px; font-weight: 800; background: var(--coral); color: #fff;
+        box-shadow: 0 4px 0 rgba(0,0,0,.12);
+      }
+      .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+      .btn.sub { background: var(--surface); color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+      .btn.mint { background: var(--mint); }
+      .btn.sky { background: var(--sky); }
+      .btn.block { width: 100%; }
+      .btn:disabled { opacity: .45; cursor: default; }
+
+      /* ---------- today card ---------- */
+      .today-stats { display: flex; gap: 10px; margin-top: 14px; }
+      .stat {
+        flex: 1; border-radius: 16px; padding: 14px 8px 12px; text-align: center;
+      }
+      .stat .num { font-size: 30px; font-weight: 800; line-height: 1.1; }
+      .stat .num small { font-size: 15px; font-weight: 700; }
+      .stat .label { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-top: 2px; }
+      .stat.s1 { background: var(--coral-soft); } .stat.s1 .num { color: var(--coral-deep); }
+      .stat.s2 { background: var(--mint-soft); } .stat.s2 .num { color: var(--mint); }
+      .stat.s3 { background: var(--lemon-soft); } .stat.s3 .num { color: #d18d12; }
+      @media (prefers-color-scheme: dark) { .stat.s3 .num { color: var(--lemon); } }
+
+      /* ---------- week graph ---------- */
+      .week { display: flex; align-items: flex-end; gap: 8px; height: 132px; margin-top: 16px; padding: 0 2px; }
+      .week .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+      .week .bar-zone { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+      .week .bar { width: min(34px, 70%); border-radius: 10px 10px 4px 4px; background: var(--sky-soft); border: 2px solid var(--sky); border-bottom: none; min-height: 4px; position: relative; }
+      .week .bar.today { background: var(--coral); border-color: var(--coral-deep); }
+      .week .min { font-size: 12px; font-weight: 800; color: var(--ink-soft); }
+      .week .dow { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      .week .col.today .dow { color: var(--coral-deep); }
+
+      /* ---------- lesson list ---------- */
+      .plist { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+      .plist li { margin: 0; }
+      .prow {
+        width: 100%; display: flex; align-items: center; gap: 13px; text-align: left;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 18px;
+        padding: 13px 15px; min-height: 68px; color: var(--ink);
+      }
+      .prow:active { transform: scale(.99); }
+      .pnum {
+        flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+        font-size: 18px; font-weight: 800;
+      }
+      .c0 { background: var(--coral-soft); color: var(--coral-deep); }
+      .c1 { background: var(--mint-soft); color: var(--mint); }
+      .c2 { background: var(--sky-soft); color: var(--sky); }
+      .c3 { background: var(--lemon-soft); color: #c07f0a; }
+      .c4 { background: var(--lilac-soft); color: var(--lilac); }
+      .c5 { background: var(--pink-soft); color: var(--pink); }
+      @media (prefers-color-scheme: dark) { .c3 { color: var(--lemon); } }
+      .pmain { flex: 1; min-width: 0; }
+      .ppattern { display: block; font-size: 19px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+      .pmeta { display: block; font-size: 13.5px; color: var(--ink-soft); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+      .pmeta .title-jp { font-weight: 500; }
+      .pstatus { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+      .badge-done {
+        display: inline-block; background: var(--mint); color: #fff; font-size: 12.5px; font-weight: 800;
+        border-radius: 999px; padding: 3px 10px;
+      }
+      .badge-kw {
+        display: inline-block; background: var(--sky); color: #fff; font-size: 12.5px; font-weight: 800;
+        border-radius: 999px; padding: 3px 10px;
+      }
+      .best { display: block; font-size: 12.5px; color: var(--ink-soft); font-weight: 700; }
+      .badge-yet { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+
+      /* ---------- scene / chat ---------- */
+      .scene-head { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+      .back-btn {
+        flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line);
+        background: var(--surface); font-size: 19px; color: var(--ink); display: grid; place-items: center;
+      }
+      .scene-head .stitle { font-size: 19px; font-weight: 800; }
+      .scene-head .spattern { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; }
+      .scene-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+      .scene-tools .mode-label { font-size: 13.5px; font-weight: 800; color: var(--ink-soft); }
+      .speed-toggle { display: inline-flex; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
+      .speed-toggle button {
+        border: none; background: none; border-radius: 999px; min-height: 38px; padding: 6px 16px;
+        font-size: 14.5px; font-weight: 800; color: var(--ink-soft);
+      }
+      .speed-toggle button.on { background: var(--sky); color: #fff; }
+      .turn-progress { display: flex; gap: 4px; margin: 12px 0 4px; flex-wrap: wrap; }
+      .turn-progress span { flex: 1; min-width: 10px; height: 8px; border-radius: 99px; background: var(--line); }
+      .turn-progress span.done { background: var(--mint); }
+      .turn-progress span.now { background: var(--coral); }
+      .chat { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+      .msg { display: flex; gap: 9px; max-width: 100%; }
+      .msg .avatar {
+        flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--sky-soft); color: var(--sky); font-size: 16px; font-weight: 800;
+      }
+      .msg.me { justify-content: flex-end; }
+      .msg-col { display: flex; flex-direction: column; max-width: 82%; min-width: 0; }
+      .msg.me .msg-col { align-items: flex-end; }
+      .sp-name { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); margin: 0 2px 4px; }
+      .bubble {
+        border-radius: 20px; padding: 13px 16px;
+        font-size: 19px; font-weight: 700; line-height: 1.45; word-break: keep-all;
+        /* The bubble shares its row with the round play button. As a flex
+           item it must be allowed to shrink below its content's
+           min-content (min-width: 0); otherwise a long line sizes the
+           bubble as if the button were not there and the button is
+           pushed past the right edge of the phone screen. */
+        flex: 0 1 auto; min-width: 0;
+      }
+      .msg.partner .bubble { background: var(--bubble-partner); border: 2px solid var(--line); border-top-left-radius: 6px; box-shadow: var(--shadow); }
+      .msg.me .bubble { background: var(--bubble-user); color: #fff; border-top-right-radius: 6px; }
+      /* Japanese lines must not inherit the bubble's keep-all: a Japanese
+         sentence has almost no spaces, so keep-all makes the whole
+         sentence one unbreakable unit whose width then dictates the
+         bubble's min-content — the overflow that hid the play button.
+         Normal Japanese line breaking may break between characters. */
+      .bubble .jp-line { display: block; font-size: 14px; font-weight: 500; margin-top: 5px; opacity: .8; word-break: normal; overflow-wrap: anywhere; }
+      .bubble .jp-line.bubble-off { display: none !important; }
+      .jp-mini {
+        margin-top: 7px; border: 1.5px solid currentColor; background: none; border-radius: 999px;
+        padding: 2px 10px; min-height: 30px; font-size: 12px; font-weight: 700; opacity: .75; color: inherit;
+      }
+      .bubble-row { display: flex; align-items: flex-start; gap: 8px; max-width: 100%; min-width: 0; }
+      .msg.me .bubble-row { flex-direction: row-reverse; }
+      .play-btn {
+        flex: none; width: 44px; height: 44px; border-radius: 50%; border: none; margin-top: 2px;
+        background: var(--sky); color: #fff; font-size: 17px; display: grid; place-items: center;
+        box-shadow: 0 3px 0 rgba(0,0,0,.12);
+      }
+      .play-btn:active { transform: translateY(2px); box-shadow: none; }
+      .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+      .choices .clabel { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+      .choice {
+        width: 100%; text-align: left; background: var(--surface); border: 2px solid var(--line);
+        border-radius: 16px; padding: 15px 17px; min-height: 56px;
+        font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.4; word-break: keep-all;
+      }
+      .choice:active { border-color: var(--coral); background: var(--coral-soft); }
+      .choice.picked-wrong { border-color: var(--coral); background: var(--coral-soft); color: var(--ink-soft); text-decoration: line-through; opacity: .65; }
+      .choice:disabled { cursor: default; }
+      .kw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+      .kw-chip {
+        background: var(--sky-soft); border: 2px solid var(--sky); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-size: 18px; font-weight: 800;
+      }
+      .kw-actions { display: flex; gap: 10px; margin-top: 6px; }
+      .kw-actions .btn { flex: 1; }
+      .feedback { border-radius: 18px; padding: 16px; margin-top: 2px; }
+      .feedback.good { background: var(--mint-soft); border: 2px solid var(--mint); }
+      .feedback.bad { background: var(--lemon-soft); border: 2px solid var(--lemon); }
+      .feedback .f-title { font-size: 16px; font-weight: 800; }
+      .feedback.good .f-title { color: var(--mint); }
+      .feedback .jp-line { display: block; margin-top: 5px; }
+      .speak-item .jp-line { display: block; margin-top: 3px; }
+      .feedback .f-correct { font-size: 20px; font-weight: 800; margin-top: 6px; line-height: 1.45; word-break: keep-all; }
+      .feedback .f-explain { font-size: 14.5px; margin-top: 8px; line-height: 1.6; }
+      .feedback .f-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+      .mini-btn {
+        border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; min-height: 44px; padding: 8px 16px; font-size: 14.5px; font-weight: 800;
+      }
+      .mini-btn.primary { background: var(--coral); border-color: var(--coral); color: #fff; }
+      .action-bar { display: flex; justify-content: flex-end; margin-top: 4px; }
+      /* ---------- next dock (in-flow) ----------
+         The way-forward button must not depend on scrolling at all.
+         Earlier builds put 「次へ」 at the foot of a tall card, then in
+         a fixed bar floating over the page; both let content end up
+         covered — the auto-scroll aimed once, the layout then grew
+         (font swap, card re-wrap), and the button, or the card's last
+         lines, settled behind a bar. So the dock is a layer of the
+         page's flex stack, between the scroll area and the tab bar:
+         it takes room only while shown (display:none while hidden),
+         the scroll area ends at its top edge, and content physically
+         cannot pass under it. The current turn's next action is
+         mirrored into the dock and the in-flow copy of the button is
+         hidden while the dock is up, so there is always exactly one
+         red next button, visible the moment it appears at any window
+         height. */
+      .next-dock {
+        flex: none;
+        padding: 12px 0;
+        background: var(--bg);
+        border-top: 2px solid var(--line);
+      }
+      .next-dock .nd-inner { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+      .next-dock .btn { box-shadow: 0 4px 0 rgba(0,0,0,.12); }
+
+      /* ---------- intro / pron / points ---------- */
+      .intro-pattern { font-size: 26px; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+      .intro-form { font-size: 15.5px; font-weight: 700; margin-top: 4px; }
+      .intro-meta { font-size: 14.5px; color: var(--ink-soft); font-weight: 600; margin-top: 6px; line-height: 1.6; }
+      .sec-title { font-size: 15px; font-weight: 800; margin: 18px 0 6px; }
+      .pron-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+      .pron-list li {
+        display: flex; align-items: baseline; gap: 10px; background: var(--surface-2);
+        border-radius: 12px; padding: 9px 14px; font-size: 16.5px;
+      }
+      .pron-list .p-word { font-weight: 800; }
+      .pron-list .p-arrow { color: var(--ink-soft); font-weight: 700; }
+      .pron-list .p-read { font-weight: 800; color: var(--coral-deep); }
+      .points-list { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+      .points-list li { font-size: 14.5px; line-height: 1.6; }
+
+      /* ---------- result ---------- */
+      .score-circle {
+        width: 128px; height: 128px; border-radius: 50%; margin: 8px auto 4px;
+        display: grid; place-items: center; background: var(--coral-soft); border: 4px solid var(--coral);
+      }
+      .score-circle .sc { font-size: 44px; font-weight: 800; color: var(--coral-deep); line-height: 1; }
+      .score-circle .sc small { font-size: 19px; }
+      .result-title { text-align: center; font-size: 21px; font-weight: 800; margin: 10px 0 2px; }
+      .result-sub { text-align: center; color: var(--ink-soft); font-weight: 600; font-size: 14.5px; margin: 0; }
+      .key-expr { background: var(--surface-2); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+      .key-expr .k-pattern { font-size: 21px; font-weight: 800; }
+      .key-expr .k-form { font-size: 15px; font-weight: 700; margin-top: 3px; }
+      .key-expr .k-jp { font-size: 14px; color: var(--ink-soft); margin-top: 3px; }
+      .result-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+
+      /* ---------- correction cards ---------- */
+      .ccard { border: 2px solid var(--lemon); background: var(--lemon-soft); border-radius: 16px; padding: 14px 16px; margin-top: 10px; }
+      .ccard .cc-head { font-size: 13px; font-weight: 800; color: #b57f10; }
+      @media (prefers-color-scheme: dark) { .ccard .cc-head { color: var(--lemon); } }
+      .ccard .cc-wrong { font-size: 16.5px; font-weight: 600; color: var(--ink-soft); text-decoration: line-through; margin-top: 6px; word-break: keep-all; }
+      .ccard .cc-wrong.nostrike { text-decoration: none; }
+      .ccard .cc-correct { font-size: 19px; font-weight: 800; margin-top: 2px; word-break: keep-all; display: flex; gap: 8px; align-items: flex-start; }
+      /* Same row pattern as the chat bubbles: the sentence span must be
+         able to shrink so the play button beside it stays on screen. */
+      .ccard .cc-correct > span { flex: 1 1 auto; min-width: 0; }
+      .ccard .cc-explain { font-size: 14px; margin-top: 7px; line-height: 1.6; }
+      .ccard .play-btn { width: 40px; height: 40px; font-size: 15px; margin-top: 0; }
+      .ccard .cc-actions { margin-top: 14px; }
+
+      /* ---------- speaking ---------- */
+      .speak-item { border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-top: 10px; background: var(--surface); }
+      /* 「一部まちがえた」 items are review targets: lemon frame + tint. */
+      .speak-item.review { border-color: var(--lemon); background: var(--lemon-soft); }
+      .speak-item .s-scene { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+      .speak-item .s-sentence { font-size: 20px; font-weight: 800; line-height: 1.45; margin-top: 4px; word-break: keep-all; }
+      .speak-item .s-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+      .said-btn {
+        flex: 1; min-width: 0; min-height: 48px; border-radius: 999px; border: 2px solid var(--mint);
+        background: var(--surface); color: var(--mint); font-size: 15.5px; font-weight: 800;
+      }
+      .said-btn.done { background: var(--mint); color: #fff; }
+      .speak-count { font-size: 17px; font-weight: 800; }
+      .speak-count b { color: var(--mint); font-size: 22px; }
+      /* Recall-first flow: only the Japanese sentence shows, under the
+         「韓国語で言えますか？」 prompt. The Japanese line is the question
+         itself, so it uses its own class — never .jp-line, which the
+         global 日本語訳 toggle can hide. */
+      .s-ask { font-size: 13.5px; font-weight: 800; color: var(--coral-deep); margin-top: 10px; }
+      .s-jp { font-size: 19px; font-weight: 700; line-height: 1.5; margin-top: 2px; overflow-wrap: anywhere; }
+      .s-status {
+        display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 800;
+        border-radius: 999px; padding: 3px 10px;
+      }
+      .s-status.perfect { background: var(--mint-soft); color: var(--mint); }
+      .s-status.partial { background: var(--surface); color: #b57f10; border: 1.5px solid var(--lemon); }
+      .s-status.hard { background: var(--coral-soft); color: var(--coral-deep); }
+      @media (prefers-color-scheme: dark) { .s-status.partial { color: var(--lemon); } }
+      .reveal-btn {
+        flex: 1; min-width: 0; min-height: 48px; border-radius: 999px; border: 2px solid var(--sky);
+        background: var(--surface); color: var(--sky); font-size: 15.5px; font-weight: 800;
+      }
+      .reveal-btn:active { background: var(--sky-soft); }
+      .check-row { display: flex; gap: 8px; margin-top: 10px; }
+      .check-btn {
+        flex: 1; min-width: 0; min-height: 48px; border-radius: 14px; padding: 8px 4px;
+        border: 2px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        font-size: 14px; font-weight: 800; line-height: 1.3;
+      }
+      .check-btn.cb-perfect { border-color: var(--mint); color: var(--mint); }
+      .check-btn.cb-perfect.on { background: var(--mint); color: #fff; }
+      .check-btn.cb-partial { border-color: var(--lemon); color: #b57f10; }
+      .check-btn.cb-partial.on { background: var(--lemon); color: #4a3503; }
+      .check-btn.cb-hard { border-color: var(--coral); color: var(--coral-deep); }
+      .check-btn.cb-hard.on { background: var(--coral); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .check-btn.cb-partial { color: var(--lemon); }
+        .check-btn.cb-partial.on { color: #241a02; }
+      }
+
+      /* ---------- records ---------- */
+      .day-block { margin-top: 16px; }
+      .day-head { display: flex; align-items: baseline; gap: 8px; }
+      .day-head .d-date { font-size: 16.5px; font-weight: 800; }
+      .day-head .d-min { font-size: 13.5px; font-weight: 800; color: var(--coral-deep); background: var(--coral-soft); border-radius: 999px; padding: 2px 10px; }
+      .day-list { list-style: none; margin: 8px 0 0; padding: 0; }
+      .day-list li {
+        display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px;
+        border-bottom: 1.5px dashed var(--line); font-size: 15px;
+      }
+      .day-list li:last-child { border-bottom: none; }
+      .day-list .dl-main { font-weight: 700; }
+      .day-list .dl-sub { color: var(--ink-soft); font-size: 13px; font-weight: 600; }
+      .day-list .dl-score { font-weight: 800; color: var(--mint); flex: none; }
+      .progress-track { height: 14px; border-radius: 99px; background: var(--line); margin-top: 12px; overflow: hidden; }
+      .progress-fill { height: 100%; background: var(--mint); border-radius: 99px; }
+      .prog-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1.5px dashed var(--line); font-size: 15px; }
+      .prog-row:last-child { border-bottom: none; }
+      .prog-row .pr-pattern { font-weight: 800; }
+      .prog-row .pr-info { color: var(--ink-soft); font-weight: 600; font-size: 13.5px; text-align: right; flex: none; }
+      .prog-row .pr-info b { color: var(--mint); }
+      .prog-row .pr-info .kw-yes { color: var(--sky); font-weight: 800; }
+      .manual-form { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+      .manual-form .mf-row { display: flex; gap: 10px; }
+      .manual-form input {
+        border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink);
+        padding: 12px 14px; font-size: 16px; min-height: 50px; width: 100%; min-width: 0;
+      }
+      .manual-form input.num { width: 110px; flex: none; text-align: center; }
+      .empty { text-align: center; color: var(--ink-soft); font-weight: 600; padding: 22px 10px; font-size: 15px; white-space: pre-line; }
+
+      /* ---------- submit (records top) ---------- */
+      .code-block { margin-top: 14px; }
+      .code-label { display: block; font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+      .code-block input {
+        border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink);
+        padding: 12px 14px; font-size: 16px; min-height: 50px; width: 100%; min-width: 0;
+      }
+      .code-block .hint { margin-top: 6px; }
+      .submit-btn { min-height: 60px; font-size: 18px; margin-top: 16px; }
+      .submit-msg {
+        margin: 12px 0 0; font-size: 14.5px; font-weight: 700; line-height: 1.6;
+        color: var(--mint); background: var(--mint-soft); border-radius: 12px; padding: 10px 14px;
+      }
+      .submit-msg.warn { color: var(--coral-deep); background: var(--coral-soft); }
+
+      /* ---------- bottom nav ---------- */
+      nav.tabbar {
+        flex: none;
+        background: var(--surface); border-top: 2px solid var(--line);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      nav.tabbar .tabs { max-width: 680px; margin: 0 auto; display: flex; }
+      nav.tabbar button {
+        flex: 1; background: none; border: none; min-height: 62px; padding: 8px 4px 6px;
+        font-size: 13.5px; font-weight: 800; color: var(--ink-soft);
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+      }
+      nav.tabbar button .ic { font-size: 21px; line-height: 1; }
+      nav.tabbar button.on { color: var(--coral-deep); }
+      @media (min-width: 760px) {
+        .plist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .plist li { display: flex; } .prow { flex: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scroll" id="scrollArea">
+    <div class="wrap">
+      <header class="top">
+        <div class="head-row">
+          <div>
+            <h1 class="tagline">旅の会話<span class="accent">ロールプレイ</span></h1>
+            <p class="subtitle"><span lang="ja">『書ける韓国語を、話せる韓国語に。』</span> · <span lang="ja">ミンジ×ユキの韓国旅行会話 <b>全20課</b></span></p>
+          </div>
+          <button type="button" class="jp-toggle on" id="jpToggle" aria-pressed="true"><span class="dot"></span>日本語訳</button>
+        </div>
+      </header>
+
+      <!-- ============ HOME ============ -->
+      <section id="view-home">
+        <div class="card">
+          <h2>今日の練習 <span class="jp" id="todayDateLabel"></span></h2>
+          <div class="today-stats">
+            <div class="stat s1"><div class="num"><span id="todayMin">0</span><small>分</small></div><div class="label">今日の練習時間</div></div>
+            <div class="stat s2"><div class="num"><span id="todayDone">0</span><small>課</small></div><div class="label">今日終えた課</div></div>
+            <div class="stat s3"><div class="num"><span id="streak">0</span><small>日</small></div><div class="label">連続練習</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>今週の練習</h2>
+          <p class="hint">曜日ごとの練習時間がひと目で分かります。</p>
+          <div class="week" id="weekGraph"></div>
+        </div>
+
+        <div class="card">
+          <h2>全20課・場面を選んで始めましょう</h2>
+          <p class="hint">相手のセリフを聞いて、ユキのセリフを選んで会話を続けましょう。終えた課はキーワードモードにも挑戦できます。</p>
+          <ul class="plist" id="patternList"></ul>
+        </div>
+      </section>
+
+      <!-- ============ SCENE ============ -->
+      <section id="view-scene" class="hidden">
+        <div class="scene-head">
+          <button type="button" class="back-btn" id="sceneBack" aria-label="一覧へ">←</button>
+          <div>
+            <div class="stitle" id="sceneTitle" lang="ja"></div>
+            <div class="spattern" id="scenePattern" lang="ja"></div>
+          </div>
+        </div>
+        <div class="scene-tools">
+          <span class="mode-label" id="modeLabel"></span>
+          <span class="speed-toggle" role="group" aria-label="再生速度">
+            <button type="button" id="speedNormal">1.0x</button>
+            <button type="button" id="speedSlow">0.75x</button>
+          </span>
+        </div>
+        <div class="turn-progress" id="turnProgress"></div>
+        <div id="sceneIntro"></div>
+        <div class="chat" id="chat"></div>
+        <div id="sceneFooter"></div>
+      </section>
+
+      <!-- ============ SPEAKING ============ -->
+      <section id="view-speak" class="hidden">
+        <div class="card">
+          <h2>スピーキング練習</h2>
+          <p class="hint">日本語だけを見て、まず韓国語で言ってみましょう。声に出して言えたら「答えを見る」で確認し、3つのボタンで自分をチェック！</p>
+          <p class="speak-count" style="margin:14px 0 0;">これまで言えた文 <b id="speakCount">0</b> / <span id="speakTotal">0</span>文</p>
+          <div id="speakList"></div>
+        </div>
+      </section>
+
+      <!-- ============ RECORDS ============ -->
+      <section id="view-records" class="hidden">
+        <div class="card">
+          <h2>今日の練習を提出</h2>
+          <p class="hint">今日の記録が自動でまとめられ、提出フォームに入力された状態で開きます。内容を確認して「送信」を押すだけです。</p>
+          <div class="code-block">
+            <label class="code-label" for="learnerCode">学習者コード</label>
+            <input type="text" id="learnerCode" maxlength="30" placeholder="先生から伝えられたコード" autocomplete="off" />
+            <p class="hint">一度入力すれば保存され、次回から自動で使われます。</p>
+          </div>
+          <button type="button" class="btn block submit-btn" id="submitToday">今日の練習を提出</button>
+          <p class="submit-msg hidden" id="submitMsg" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2>課ごとの進度</h2>
+          <p class="hint"><span id="progSummary"></span></p>
+          <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+          <div id="progList" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>自主練習の記録を追加</h2>
+          <p class="hint">アプリの外で練習した時間も、今日の記録に加えられます。</p>
+          <form class="manual-form" id="manualForm">
+            <div class="mf-row">
+              <input class="num" type="number" id="manualMin" min="1" max="600" inputmode="numeric" placeholder="分" aria-label="練習時間（分）" required />
+              <input type="text" id="manualMemo" maxlength="60" placeholder="何を練習しましたか？（例：単語を覚える）" aria-label="練習内容メモ" />
+            </div>
+            <button type="submit" class="btn block">今日の記録に追加</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>訂正カード一覧</h2>
+          <p class="hint">間違えた文です。正解を声に出して読んでみましょう。</p>
+          <div id="allCards"></div>
+        </div>
+
+        <div class="card">
+          <h2>日付別の履歴</h2>
+          <div id="historyList"></div>
+        </div>
+      </section>
+    </div>
+    </div>
+
+    <div id="nextDock" class="next-dock hidden">
+      <div class="nd-inner"><button type="button" id="nextDockBtn" class="btn block">次へ ▶</button></div>
+    </div>
+
+    <nav class="tabbar" aria-label="メインメニュー">
+      <div class="tabs">
+        <button type="button" data-view="home" class="on"><span class="ic">🏠</span>ホーム</button>
+        <button type="button" data-view="speak"><span class="ic">🗣️</span>スピーキング</button>
+        <button type="button" data-view="records"><span class="ic">📒</span>記録</button>
+      </div>
+    </nav>
+
+    <script>
+      "use strict";
+      var SCENES = [{"n": 1, "pattern": "〜고 싶어요", "meaning_jp": "〜したいです", "form": "動詞語幹＋고 싶어요", "title": "出発前・ビデオ通話", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 서울에 오면 어디에 가 보고 싶어요?", "jp": "ユキさん、ソウルに来たら、どこに行ってみたいですか？"}, {"t": "choice", "correct": "한강에 가 보고 싶어요.", "correct_jp": "漢江に行ってみたいです。", "wrongs": ["한강에 가 봤어요.", "한강에 갈 거예요."], "explain_jp": "「〜아/어 보고 싶어요」＝「〜してみたいです」。「가 봤어요」は経験、「갈 거예요」は予定で、希望は表せません。", "keywords": ["한강", "가 보다"]}, {"t": "choice", "correct": "사진도 많이 찍고 싶어요.", "correct_jp": "写真もたくさん撮りたいです。", "wrongs": ["사진도 많이 찍었어요.", "사진도 많이 찍을 거예요."], "explain_jp": "したいことは「〜고 싶어요」。「찍었어요」は「撮りました」で過去、「찍을 거예요」は「撮るつもりです」で、希望ではなく予定になってしまいます。", "keywords": ["사진", "많이 찍다"]}, {"t": "line", "sp": "민지", "ko": "그럼, 한국 음식은 뭐 먹고 싶어요?", "jp": "じゃあ、韓国料理は何が食べたいですか？"}, {"t": "choice", "correct": "제육볶음을 먹어 보고 싶어요.", "correct_jp": "チェユクポックムを食べてみたいです。", "wrongs": ["제육볶음을 먹었어요.", "제육볶음을 먹을 수 있어요."], "explain_jp": "食べたいものは「〜고 싶어요」で。「먹었어요」は過去、「먹을 수 있어요」は「食べられます」で意味が変わります。", "keywords": ["제육볶음", "먹어 보다"]}, {"t": "line", "sp": "민지", "ko": "제육볶음이요? 좀 매워요.", "jp": "チェユクポックムですか？ちょっと辛いですよ。"}, {"t": "line", "sp": "유키", "ko": "괜찮아요. 매운 음식을 좋아해요.", "jp": "大丈夫です。辛い料理が好きなんです。"}, {"t": "line", "sp": "민지", "ko": "그런데 서울에는 혼자 와요?", "jp": "ところで、ソウルには一人で来るんですか？"}, {"t": "choice", "correct": "아뇨. 혼자 가고 싶지 않아요.", "correct_jp": "いいえ。一人では行きたくありません。", "wrongs": ["아뇨. 혼자 가고 싶어요.", "아뇨. 혼자 갈 거예요."], "explain_jp": "「行きたくない」は「〜고 싶지 않아요」。「가고 싶어요」は反対の意味、「갈 거예요」は「行くつもりです」で、気持ちではなく予定を表します。", "keywords": ["혼자", "가고 싶지 않다"]}, {"t": "line", "sp": "유키", "ko": "그래서 지금 같이 갈 친구를 찾고 있어요.", "jp": "それで今、一緒に行く友達を探しているんです。"}], "points": ["〜아/어 보고 싶어요 ＝ 〜してみたいです。아/어 보다（〜してみる）＋ 고 싶어요", "오다と가다：ソウルにいるミンジは 오다、日本にいるユキは 가다 を使う", "제육볶음이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて繰り返し、確かめる"], "pron": [["많이", "마니"], ["괜찮아요", "괜차나요"], ["제육볶음", "제육뽀끔"]]}, {"n": 2, "pattern": "〜려고 해요", "meaning_jp": "〜しようと思います", "form": "動詞語幹＋(으)려고 해요", "title": "冬休みの計画", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 겨울 방학에 뭐 하려고 해요?", "jp": "ユキさん、冬休みは何をしようと思っていますか？"}, {"t": "choice", "correct": "서울에 가려고 해요.", "correct_jp": "ソウルに行こうと思っています。", "wrongs": ["서울에 가고 싶어요.", "서울에 갔어요."], "explain_jp": "予定・意志は「〜려고 해요」。「가고 싶어요」は願望で、計画とは少し違います。", "keywords": ["서울", "가다"]}, {"t": "line", "sp": "유키", "ko": "민지 씨도 만나고 싶어요.", "jp": "ミンジさんにも会いたいです。"}, {"t": "line", "sp": "민지", "ko": "정말요? 친구하고 같이 와요?", "jp": "本当ですか？友達と一緒に来るんですか？"}, {"t": "choice", "correct": "아뇨. 결국 혼자 가려고 해요.", "correct_jp": "いいえ。結局、一人で行こうと思います。", "wrongs": ["아뇨. 결국 혼자 갔어요.", "아뇨. 결국 혼자 가고 싶어요."], "explain_jp": "決めた計画は「〜려고 해요」。「갔어요」は過去、「가고 싶어요」は願望で、決めた予定とは少し違います。", "keywords": ["결국 혼자", "가다"]}, {"t": "line", "sp": "민지", "ko": "좋아요! 제가 서울 안내해 줄게요.", "jp": "いいですね！私がソウルを案内しますよ。"}, {"t": "line", "sp": "민지", "ko": "호텔은 어디로 하려고 해요?", "jp": "ホテルはどこにしようと思っていますか？"}, {"t": "choice", "correct": "명동에서 찾으려고 해요.", "correct_jp": "明洞で探そうと思います。", "wrongs": ["명동에서 찾았어요.", "명동에서 찾고 싶어요."], "explain_jp": "これからの計画は「〜려고 해요」。「찾았어요」は過去、「찾고 싶어요」は願望です。", "keywords": ["명동", "찾다"]}, {"t": "line", "sp": "민지", "ko": "명동이요? 음… 우리 동네는 어때요?", "jp": "明洞ですか？うーん…うちの近所はどうですか？"}, {"t": "line", "sp": "유키", "ko": "그래요? 그럼 민지 씨 동네에서 찾아 볼게요.", "jp": "そうですか？じゃあ、ミンジさんの近所で探してみますね。"}], "points": ["뭐 하려고 해요?：相手の予定を聞く言い方。겨울 방학에 などを前に付ける", "〜(으)로 하다 ＝ 〜にする：いくつかの中から選ぶときの言い方。어디로 は「どこに」", "명동이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて繰り返し、確かめる"], "pron": [["겨울 방학에", "겨울 방하게"], ["찾아 볼게요", "차자 볼께요"], ["호텔은", "호테른"]]}, {"n": 3, "pattern": "〜거예요", "meaning_jp": "〜するつもりです", "form": "語幹＋(으)ㄹ 거예요", "title": "出発前の約束", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 서울에 언제 올 거예요?", "jp": "ユキさん、ソウルにいつ来るつもりですか？"}, {"t": "choice", "correct": "12월 20일에 갈 거예요.", "correct_jp": "12月20日に行くつもりです。", "wrongs": ["12월 20일에 갔어요.", "12월 20일에 가고 싶어요."], "explain_jp": "決まった予定は「〜(으)ㄹ 거예요」。日本にいるユキは「갈 거예요」（行く）を使います。", "keywords": ["12월 20일", "가다"]}, {"t": "line", "sp": "유키", "ko": "비행기표도 샀어요.", "jp": "航空券も買いました。"}, {"t": "line", "sp": "민지", "ko": "와! 며칠 동안 있을 거예요?", "jp": "わあ！何日間いるつもりですか？"}, {"t": "choice", "correct": "5일 동안 있을 거예요.", "correct_jp": "5日間いるつもりです。", "wrongs": ["5일 동안 있었어요.", "5일 동안 있고 싶어요."], "explain_jp": "これからの滞在予定は「〜(으)ㄹ 거예요」。「있었어요」は過去、「있고 싶어요」は希望で、決まった予定にはなりません。", "keywords": ["5일 동안", "있다"]}, {"t": "line", "sp": "민지", "ko": "5일이요? 그럼 제가 공항으로 마중 나갈게요.", "jp": "5日ですか？じゃあ、私が空港まで迎えに行きますね。"}, {"t": "line", "sp": "민지", "ko": "첫날 저녁은 뭐 먹을 거예요?", "jp": "初日の夕食は何を食べるつもりですか？"}, {"t": "choice", "correct": "당연히 삼겹살을 먹을 거예요!", "correct_jp": "もちろん、サムギョプサルを食べるつもりです！", "wrongs": ["당연히 삼겹살을 먹었어요!", "당연히 삼겹살을 먹고 싶어요!"], "explain_jp": "未来の予定は「먹을 거예요」。「먹고 싶어요」は希望止まりで、決まった予定にはなりません。", "keywords": ["삼겹살", "먹다"]}, {"t": "line", "sp": "민지", "ko": "좋아요. 우리 동네에 맛있는 집이 있어요.", "jp": "いいですね。うちの近所においしいお店がありますよ。"}, {"t": "line", "sp": "유키", "ko": "정말요? 기대돼요! 선물도 사 갈게요.", "jp": "本当ですか？楽しみです！お土産も買っていきますね。"}], "points": ["올 거예요/갈 거예요：ソウルにいるミンジは 올、日本にいるユキは 갈 を使う", "며칠 동안：期間を聞く言い方。答えは 5일 동안 のように言う", "5일이요?：聞いた数字に 이요? を付けて繰り返し、確かめる"], "pron": [["첫날", "천날"], ["20일", "이시빌"], ["삼겹살", "삼겹쌀"]]}, {"n": 4, "pattern": "〜어디에 있어요?", "meaning_jp": "〜はどこにありますか？", "form": "名詞＋이/가 어디에 있어요?", "title": "空港で合流", "partner": "민지", "script": [{"t": "line", "sp": "유키", "ko": "민지 씨, 저 공항에 도착했어요!", "jp": "ミンジさん、空港に着きました！"}, {"t": "line", "sp": "민지", "ko": "잘 왔어요! 지금 어디에 있어요?", "jp": "よく来ましたね！今どこにいますか？"}, {"t": "choice", "correct": "입국장에 있어요. 민지 씨는 어디에 있어요?", "correct_jp": "到着ロビーにいます。ミンジさんはどこにいますか？", "wrongs": ["입국장에 가요. 민지 씨는 어디에 있어요?", "입국장에서 만나요. 민지 씨는 어디에 있어요?"], "explain_jp": "今いる場所は「〜에 있어요」。「가요」は「行きます」で、今の場所は表せません。", "keywords": ["입국장", "있다"]}, {"t": "line", "sp": "민지", "ko": "저는 3번 출구 앞에 있어요.", "jp": "私は3番出口の前にいます。"}, {"t": "choice", "correct": "3번 출구가 어디에 있어요?", "correct_jp": "3番出口はどこにありますか？", "wrongs": ["3번 출구에 가요?", "3번 출구가 여기예요?"], "explain_jp": "場所を聞く時は「〜가 어디에 있어요？」。人にも物にも使えます。", "keywords": ["3번 출구", "어디"]}, {"t": "line", "sp": "민지", "ko": "오른쪽으로 쭉 오세요.", "jp": "右にまっすぐ来てください。"}, {"t": "line", "sp": "민지", "ko": "커피숍 옆에 있어요.", "jp": "カフェの隣にあります。"}, {"t": "line", "sp": "유키", "ko": "커피숍 옆이요?", "jp": "カフェの隣ですか？"}, {"t": "line", "sp": "민지", "ko": "네.", "jp": "はい。"}, {"t": "line", "sp": "유키", "ko": "아, 보여요! 지금 갈게요.", "jp": "あ、見えます！今行きますね。"}], "points": ["어디에 있어요?：人にも物にも使える。지금 어디에 있어요? は今いる場所を聞く", "名詞＋앞・옆：「の」にあたる 의 はふつう入れず、名詞に 앞・옆 を続ける", "커피숍 옆이요?：聞いた場所に 이요? を付けて繰り返し、確かめる"], "pron": [["입국장", "입꾹짱"], ["앞에", "아페"], ["도착했어요", "도차캐써요"]]}, {"n": 5, "pattern": "〜할 수 있어요/없어요", "meaning_jp": "〜できます／できません", "form": "動詞＋(으)ㄹ 수 있어요/없어요", "title": "駅で交通カード", "partner": "직원", "script": [{"t": "choice", "correct": "저기요, 여기서 교통 카드 살 수 있어요?", "correct_jp": "すみません、ここで交通カードは買えますか？", "wrongs": ["저기요, 여기서 교통 카드 샀어요?", "저기요, 여기서 교통 카드 사고 싶어요?"], "explain_jp": "店や駅で「〜できますか？」と聞く基本の形は「〜(으)ㄹ 수 있어요？」です。", "keywords": ["여기", "교통 카드", "사다"]}, {"t": "line", "sp": "직원", "ko": "네, 살 수 있어요. 이거예요.", "jp": "はい、買えます。これです。"}, {"t": "choice", "correct": "이 카드로 버스도 탈 수 있어요?", "correct_jp": "このカードでバスにも乗れますか？", "wrongs": ["이 카드로 버스도 탔어요?", "이 카드로 버스도 타고 싶어요?"], "explain_jp": "「〜もできますか？」は名詞に 도 を付けます。「탔어요？」は過去の質問になってしまいます。", "keywords": ["이 카드", "버스", "타다"]}, {"t": "line", "sp": "직원", "ko": "네, 지하철도 버스도 다 탈 수 있어요.", "jp": "はい、地下鉄もバスも全部乗れます。"}, {"t": "choice", "correct": "그럼 이거 주세요. 충전도 할 수 있어요?", "correct_jp": "じゃあ、これください。チャージもできますか？", "wrongs": ["그럼 이거 주세요. 충전도 했어요?", "그럼 이거 주세요. 충전도 하고 싶어요?"], "explain_jp": "できるかどうかを聞く時は「〜할 수 있어요？」。「했어요？」は「しましたか？」です。", "keywords": ["충전", "하다"]}, {"t": "line", "sp": "직원", "ko": "네. 그런데 충전은 카드로 할 수 없어요.", "jp": "はい。でも、チャージはカードではできません。"}, {"t": "line", "sp": "직원", "ko": "현금만 돼요.", "jp": "現金だけです。"}, {"t": "line", "sp": "유키", "ko": "현금만 돼요?", "jp": "現金だけですか？"}, {"t": "line", "sp": "유키", "ko": "그럼 현금으로 만 원 충전해 주세요.", "jp": "じゃあ、現金で1万ウォン、チャージしてください。"}, {"t": "line", "sp": "직원", "ko": "네, 다 됐어요. 좋은 여행 되세요!", "jp": "はい、できました。よい旅を！"}], "points": ["살 수 있어요?：店や駅で「〜できますか？」と聞く基本の形", "〜도：名詞に 도 を付けて「〜もできますか？」と聞く", "현금만 돼요?：店員の答えを繰り返して確かめる。돼요 は「大丈夫です」"], "pron": [["만 원", "마눤"], ["됐어요", "돼써요"], ["충전은", "충저는"]]}, {"n": 6, "pattern": "〜주세요", "meaning_jp": "〜ください", "form": "名詞＋주세요／動詞＋아/어 주세요", "title": "食堂で注文", "partner": "직원", "script": [{"t": "choice", "correct": "저기요, 메뉴판 좀 주세요.", "correct_jp": "すみません、メニューをください。", "wrongs": ["저기요, 메뉴판 좀 있어요.", "저기요, 메뉴판 좀 봤어요."], "explain_jp": "頼む時は「〜주세요」。좀 を入れると、やわらかく頼めます。「있어요」は「あります」で注文になりません。", "keywords": ["메뉴판", "주다"]}, {"t": "line", "sp": "직원", "ko": "네, 여기 있어요.", "jp": "はい、どうぞ。"}, {"t": "choice", "correct": "김치찌개 하나 주세요. 덜 맵게 해 주세요.", "correct_jp": "キムチチゲを1つください。辛さを控えめにしてください。", "wrongs": ["김치찌개 하나 있어요. 덜 맵게 해 주세요.", "김치찌개 하나 주세요. 더 맵게 해 주세요."], "explain_jp": "「덜 맵게 해 주세요」＝辛さを控えめにしてください。注文のときに便利な言い方です。", "keywords": ["김치찌개 하나", "덜 맵게"]}, {"t": "line", "sp": "직원", "ko": "네, 알겠습니다.", "jp": "はい、かしこまりました。"}, {"t": "choice", "correct": "그리고 물 좀 주세요.", "correct_jp": "それから、お水をください。", "wrongs": ["그리고 물 좀 있어요.", "그리고 물 좀 봤어요."], "explain_jp": "追加で頼む時も「〜주세요」。「있어요」は「あります」で、お願いにはなりません。", "keywords": ["물", "주다"]}, {"t": "line", "sp": "직원", "ko": "물은 셀프예요. 저기 냉장고에 있어요.", "jp": "お水はセルフです。あちらの冷蔵庫にあります。"}, {"t": "choice", "correct": "셀프요? 알겠습니다. 앞접시도 하나 주세요.", "correct_jp": "セルフですか？分かりました。取り皿も1つください。", "wrongs": ["셀프요? 알겠습니다. 앞접시도 하나 있어요.", "셀프요? 알겠습니다. 앞접시도 하나 봤어요."], "explain_jp": "取り皿を頼む時も「〜주세요」。「있어요」は「あります」で、店員さんへのお願いにはなりません。", "keywords": ["앞접시 하나", "주다"]}, {"t": "line", "sp": "직원", "ko": "앞접시는 테이블 서랍에 있어요.", "jp": "取り皿は、テーブルの引き出しにあります。"}, {"t": "line", "sp": "유키", "ko": "서랍이요? 아, 여기 있어요. 감사합니다!", "jp": "引き出しですか？あ、ありました。ありがとうございます！"}], "points": ["메뉴판 좀 주세요：物の名前＋주세요。좀 を入れると、やわらかく頼める", "덜 맵게 해 주세요：辛さを控えめにしてください。注文のときに便利な言い方", "셀프요?：答えを繰り返して確かめる"], "pron": [["감사합니다", "감사함니다"], ["알겠습니다", "알겓씀니다"], ["물은", "무른"]]}, {"n": 7, "pattern": "〜중에", "meaning_jp": "〜の中で", "form": "名詞＋중에", "title": "食堂でおすすめを聞く", "partner": "직원", "script": [{"t": "choice", "correct": "저기요, 메뉴 중에 뭐가 제일 맛있어요?", "correct_jp": "すみません、メニューの中で何がいちばんおいしいですか？", "wrongs": ["저기요, 메뉴 중에 뭐가 제일 맛있었어요?", "저기요, 메뉴를 뭐가 제일 맛있어요?"], "explain_jp": "範囲は「名詞＋중에」。今のおすすめを聞くので現在形「맛있어요？」で聞きます。", "keywords": ["메뉴 중", "제일 맛있다"]}, {"t": "line", "sp": "직원", "ko": "다 맛있어요.", "jp": "全部おいしいですよ。"}, {"t": "line", "sp": "직원", "ko": "그중에 된장찌개가 제일 인기가 많아요.", "jp": "その中で、テンジャンチゲがいちばん人気があります。"}, {"t": "line", "sp": "유키", "ko": "된장찌개요? 맵지 않아요?", "jp": "テンジャンチゲですか？辛くないですか？"}, {"t": "line", "sp": "직원", "ko": "네, 안 매워요.", "jp": "はい、辛くないです。"}, {"t": "line", "sp": "직원", "ko": "매운 거 중에는 김치찌개가 제일 맛있어요.", "jp": "辛いものの中では、キムチチゲがいちばんおいしいです。"}, {"t": "line", "sp": "유키", "ko": "음…… 그럼 된장찌개 하나 주세요.", "jp": "うーん……じゃあ、テンジャンチゲを一つください。"}, {"t": "line", "sp": "직원", "ko": "네. 밥은 흰밥하고 잡곡밥 중에 뭐가 좋아요?", "jp": "はい。ご飯は、白いご飯と雑穀ご飯のどちらがいいですか？"}, {"t": "choice", "correct": "흰밥으로 주세요.", "correct_jp": "白いご飯でお願いします。", "wrongs": ["흰밥 중에 주세요.", "흰밥을 먹었어요."], "explain_jp": "選んだもの一つには「중에」を付けません。「〜으로 주세요」で答えます。", "keywords": ["흰밥", "주다"]}, {"t": "line", "sp": "직원", "ko": "네, 잠깐만 기다리세요.", "jp": "はい、少々お待ちください。"}], "points": ["그중에：前の話を受けて「その中で」と言う。그중 で1語", "A하고 B 중에：2つのうち、どちらがいいか聞くときも 중에 を使う", "된장찌개요?：店員の答えを繰り返して確かめる。母音の後は 요? だけ"], "pron": [["맵지만", "맵찌만"], ["흰밥으로", "힌바브로"], ["다 맛있어요", "다 마시써요"]]}, {"n": 8, "pattern": "〜할까요?", "meaning_jp": "〜しましょうか？", "form": "動詞＋(으)ㄹ까요?", "title": "食堂で相談", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 배고파요? 뭐 먹을까요?", "jp": "ユキさん、お腹すきましたか？何を食べましょうか？"}, {"t": "line", "sp": "유키", "ko": "음, 메뉴 중에 뭐가 제일 맛있어요?", "jp": "うーん、メニューの中で何がいちばんおいしいですか？"}, {"t": "line", "sp": "민지", "ko": "여기는 김치찌개가 제일 맛있어요.", "jp": "ここはキムチチゲがいちばんおいしいです。"}, {"t": "choice", "correct": "김치찌개요? 그럼 그거 먹을까요?", "correct_jp": "キムチチゲですか？じゃあ、それを食べましょうか？", "wrongs": ["김치찌개요? 그럼 그거 먹었어요?", "김치찌개요? 그럼 그거 먹을 수 있어요?"], "explain_jp": "提案は「〜(으)ㄹ까요？」。聞いた料理名に 요? を付けて確かめるのも、この本の基本の形です。", "keywords": ["김치찌개", "먹다"]}, {"t": "line", "sp": "민지", "ko": "좋아요. 된장찌개도 하나 시킬까요?", "jp": "いいですね。テンジャンチゲも一つ頼みましょうか？"}, {"t": "choice", "correct": "네! 같이 나눠 먹을까요?", "correct_jp": "はい！一緒に分けて食べましょうか？", "wrongs": ["네! 같이 나눠 먹었어요?", "네! 같이 나눠 먹을 수 있어요?"], "explain_jp": "相手の提案に乗って、自分からも「〜할까요？」で提案を続けられます。", "keywords": ["같이", "나눠 먹다"]}, {"t": "line", "sp": "민지", "ko": "그래요. 제가 주문할까요?", "jp": "そうしましょう。私が注文しましょうか？"}, {"t": "line", "sp": "유키", "ko": "네, 부탁해요.", "jp": "はい、お願いします。"}, {"t": "line", "sp": "민지", "ko": "저기요! 김치찌개 하나, 된장찌개 하나 주세요.", "jp": "すみません！キムチチゲ一つ、テンジャンチゲ一つください。"}], "points": ["뭐 먹을까요?：相手の考えを聞きながら誘う、いちばんよく使う形", "김치찌개요?：聞いた料理名に 요? を付けて確かめる。パッチムの後は 이요?", "제가 주문할까요?：제가 を付けると「私が〜しましょうか」という申し出になる"], "pron": [["닭갈비", "닥깔비"], ["국물", "궁물"], ["맛집", "맏찝"]]}, {"n": 9, "pattern": "〜좋아해요", "meaning_jp": "〜が好きです", "form": "名詞＋을/를 좋아해요", "title": "好きなものの話", "partner": "준호", "script": [{"t": "line", "sp": "준호", "ko": "유키 씨는 한국 드라마를 좋아해요?", "jp": "ユキさんは韓国ドラマが好きですか？"}, {"t": "choice", "correct": "네, 정말 좋아해요. 준호 씨는요?", "correct_jp": "はい、本当に好きです。ジュノさんは？", "wrongs": ["네, 정말 좋아했어요. 준호 씨는요?", "네, 정말 좋아하고 있어요. 준호 씨는요?"], "explain_jp": "好みは現在形「좋아해요」。同じことを聞き返す時は「〜는요？」を付けます。", "keywords": ["정말", "좋아하다"]}, {"t": "line", "sp": "준호", "ko": "저는 드라마는 잘 안 봐요. 야구를 좋아해요.", "jp": "私はドラマはあまり見ません。野球が好きです。"}, {"t": "choice", "correct": "야구요? 저도 야구를 좋아해요!", "correct_jp": "野球ですか？私も野球が好きです！", "wrongs": ["야구요? 저도 야구를 좋아했어요!", "야구요? 저도 야구를 좋아하고 있어요!"], "explain_jp": "今の好みは現在形「좋아해요」。「좋아했어요」は過去、「좋아하고 있어요」は進行形で、好みを表す形ではありません。", "keywords": ["야구", "좋아하다"]}, {"t": "line", "sp": "준호", "ko": "정말요? 무슨 팀을 좋아해요?", "jp": "本当ですか？どのチームが好きですか？"}, {"t": "choice", "correct": "센다이 팀을 좋아해요. 센다이가 제 고향이에요.", "correct_jp": "仙台のチームが好きです。仙台が私の故郷なんです。", "wrongs": ["센다이 팀이 좋아해요. 센다이가 제 고향이에요.", "센다이 팀을 좋아했어요. 센다이가 제 고향이에요."], "explain_jp": "「〜が好き」でも、韓国語の助詞は 을/를 を使います。「팀이 좋아해요」は間違いやすい形です。", "keywords": ["센다이 팀", "좋아하다", "고향"]}, {"t": "line", "sp": "준호", "ko": "아, 센다이 팀이요?", "jp": "あ、仙台のチームですか？"}, {"t": "line", "sp": "준호", "ko": "그럼 다음에 같이 야구 보러 갈까요?", "jp": "じゃあ、今度一緒に野球を見に行きましょうか？"}, {"t": "line", "sp": "유키", "ko": "좋아요! 꼭 같이 가요.", "jp": "いいですね！ぜひ一緒に行きましょう。"}], "points": ["야구를 좋아해요：「〜が好き」でも、助詞は 을/를 を使う", "준호 씨는요?：名前に 는요? を付けて、同じことを聞き返す。パッチムの後は 은요?", "센다이 팀이요?：相手の答えを繰り返して確かめる。母音の後は 요?（야구요?)"], "pron": [["매운 음식", "매운 늠식"], ["꽃을", "꼬츨"], ["낚시", "낙씨"]]}, {"n": 10, "pattern": "〜하고 있어요", "meaning_jp": "〜しています", "form": "動詞＋고 있어요", "title": "電話で待ち合わせ", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "여보세요? 유키 씨, 지금 뭐 하고 있어요?", "jp": "もしもし？ユキさん、今何をしていますか？"}, {"t": "choice", "correct": "카페에서 민지 씨를 기다리고 있어요.", "correct_jp": "カフェでミンジさんを待っています。", "wrongs": ["카페에서 민지 씨를 기다렸어요.", "카페에서 민지 씨를 기다릴 거예요."], "explain_jp": "今している最中のことは「〜고 있어요」。「기다렸어요」は過去、「기다릴 거예요」は未来です。", "keywords": ["카페", "민지 씨", "기다리다"]}, {"t": "line", "sp": "민지", "ko": "미안해요. 지금 택시를 타고 있어요.", "jp": "ごめんなさい。今、タクシーに乗っています。"}, {"t": "line", "sp": "민지", "ko": "15분쯤 걸려요.", "jp": "15分くらいかかります。"}, {"t": "line", "sp": "유키", "ko": "15분이요? 괜찮아요.", "jp": "15分ですか？大丈夫です。"}, {"t": "choice", "correct": "지금 옆자리 분하고 이야기하고 있어요.", "correct_jp": "今、隣の席の方と話しています。", "wrongs": ["지금 옆자리 분하고 이야기했어요.", "지금 옆자리 분하고 이야기할 거예요."], "explain_jp": "今の様子を伝える時は「〜고 있어요」。분 は 사람 の丁寧な言い方です。", "keywords": ["옆자리 분", "이야기하다"]}, {"t": "line", "sp": "민지", "ko": "정말요? 한국어로요?", "jp": "本当ですか？韓国語でですか？"}, {"t": "choice", "correct": "네. 그분도 일본어를 배우고 있어요.", "correct_jp": "はい。その方も日本語を習っているんです。", "wrongs": ["네. 그분도 일본어를 배웠어요.", "네. 그분도 일본어를 배울 거예요."], "explain_jp": "今も続けていることは「〜고 있어요」。「배웠어요」は過去、「배울 거예요」は未来で、今の様子は表せません。", "keywords": ["그분", "일본어", "배우다"]}, {"t": "line", "sp": "민지", "ko": "와, 좋아요! 미안한데, 조금만 더 기다려 주세요.", "jp": "わあ、いいですね！すみませんが、もう少しだけ待っていてください。"}, {"t": "line", "sp": "유키", "ko": "천천히 와도 괜찮아요.", "jp": "ゆっくり来ても大丈夫ですよ。"}], "points": ["지금と요즘：今している最中のことも、最近続けていることも 고 있어요 で言える", "15분이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "옆자리 분・그분：분 は 사람（人）の丁寧な言い方。よく知らない人や目上の人に使う"], "pron": [["일본어", "일보너"], ["옆자리", "엽짜리"], ["15분이요", "시보부니요"]]}, {"n": 11, "pattern": "〜했어요", "meaning_jp": "〜しました", "form": "動詞＋았/었어요（하다→했어요）", "title": "昨日の話", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 어제 뭐 했어요?", "jp": "ユキさん、昨日何をしましたか？"}, {"t": "choice", "correct": "경복궁에 갔어요.", "correct_jp": "景福宮に行きました。", "wrongs": ["경복궁에 가요.", "경복궁에 갈 거예요."], "explain_jp": "「어제」の出来事は過去形。「가다」の過去は「갔어요」です。", "keywords": ["경복궁", "가다"]}, {"t": "choice", "correct": "한복을 처음 입어 봤어요. 사진도 많이 찍었어요.", "correct_jp": "韓服を初めて着てみました。写真もたくさん撮りました。", "wrongs": ["한복을 처음 입어 봐요. 사진도 많이 찍어요.", "한복을 처음 입어 볼 거예요. 사진도 많이 찍을 거예요."], "explain_jp": "「어제」の出来事は全部過去形で答えます。「입어 봐요・찍어요」は現在、「입어 볼 거예요・찍을 거예요」は未来で、昨日の話にはなりません。", "keywords": ["처음", "입어 보다", "사진 찍다"]}, {"t": "line", "sp": "민지", "ko": "와, 한복이요? 재미있었어요?", "jp": "わあ、韓服ですか？楽しかったですか？"}, {"t": "line", "sp": "유키", "ko": "네, 정말 재미있었어요. 민지 씨는요?", "jp": "はい、本当に楽しかったです。ミンジさんは？"}, {"t": "line", "sp": "민지", "ko": "저는 집에서 쉬었어요.", "jp": "私は家で休みました。"}, {"t": "line", "sp": "민지", "ko": "저녁에는 순두부찌개를 만들었어요.", "jp": "夕方は、スンドゥブチゲを作りました。"}, {"t": "choice", "correct": "순두부찌개요? 민지 씨가 만들었어요?", "correct_jp": "スンドゥブチゲですか？ミンジさんが作ったんですか？", "wrongs": ["순두부찌개요? 민지 씨가 만들어요?", "순두부찌개요? 민지 씨가 만들 거예요?"], "explain_jp": "聞いた言葉に 이요? を付けて確かめ、過去のことは「만들었어요？」と過去形で聞き返します。", "keywords": ["순두부찌개", "민지 씨", "만들다"]}, {"t": "line", "sp": "민지", "ko": "네. 다음에 같이 만들어요.", "jp": "はい。今度、一緒に作りましょう。"}, {"t": "line", "sp": "유키", "ko": "좋아요! 꼭 가르쳐 주세요.", "jp": "いいですね！ぜひ教えてください。"}], "points": ["갔어요・입었어요：語幹の最後が ㅏ・ㅗ なら 았어요、それ以外は 었어요。하다 は 했어요 になる", "한복이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "민지 씨는요?：自分が答えた後、同じ質問を相手に返す。子音の後は 은요?"], "pron": [["경복궁에", "경복꿍에"], ["재미있었어요", "재미이써써요"], ["쉬었어요", "쉬어써요"]]}, {"n": 12, "pattern": "〜거든요", "meaning_jp": "〜なんですよ", "form": "語幹＋거든요", "title": "韓国語を勉強する理由", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 한국어 정말 잘해요!", "jp": "ユキさん、韓国語が本当に上手ですね！"}, {"t": "choice", "correct": "아니에요. 아직 말하기가 어렵거든요.", "correct_jp": "いいえ。まだ話すのが難しいんです。", "wrongs": ["아니에요. 아직 말하기가 어렵더라고요.", "아니에요. 아직 말하기가 어려울 거예요."], "explain_jp": "自分の事情を「〜なんです」と付け加える時は「〜거든요」。ほめられたら 아니에요 と謙遜して返すことがよくあります。", "keywords": ["말하기", "어렵다"]}, {"t": "line", "sp": "민지", "ko": "그런데 왜 한국어를 공부했어요?", "jp": "ところで、なぜ韓国語を勉強したんですか？"}, {"t": "choice", "correct": "한국 드라마를 정말 좋아하거든요.", "correct_jp": "韓国ドラマが本当に好きなんです。", "wrongs": ["한국 드라마를 정말 좋아하더라고요.", "한국 드라마를 정말 좋아할 거예요."], "explain_jp": "相手がまだ知らない理由を伝える時は「〜거든요」。「더라고요」は体験の報告用です。", "keywords": ["한국 드라마", "좋아하다"]}, {"t": "line", "sp": "유키", "ko": "민지 씨는 왜 일본어를 공부해요?", "jp": "ミンジさんは、なぜ日本語を勉強しているんですか？"}, {"t": "line", "sp": "민지", "ko": "다음 달에 도쿄에 가거든요.", "jp": "来月、東京に行くんです。"}, {"t": "line", "sp": "유키", "ko": "다음 달이요? 와, 좋아요!", "jp": "来月ですか？わあ、いいですね！"}, {"t": "line", "sp": "민지", "ko": "네, 일본은 처음이거든요.", "jp": "はい、日本は初めてなんです。"}, {"t": "line", "sp": "민지", "ko": "그래서 열심히 공부하고 있어요.", "jp": "だから、一生懸命勉強しています。"}, {"t": "line", "sp": "유키", "ko": "그럼 일본에서 우리 꼭 만나요!", "jp": "じゃあ、日本でぜひ会いましょう！"}], "points": ["〜거든요：相手がまだ知らない理由や事情を、「〜なんです」と付け加える", "다음 달이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "아니에요：ほめられたときは、아니에요（いいえ）と謙遜して返すことがよくある"], "pron": [["다음 달이요", "다음 다리요"], ["한국어", "한구거"], ["열심히", "열씨미"]]}, {"n": 13, "pattern": "〜아/어 봤어요", "meaning_jp": "〜してみました", "form": "動詞＋아/어 봤어요", "title": "韓服体験", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 한복 처음 입어 봤어요?", "jp": "ユキさん、韓服、初めて着てみたんですか？"}, {"t": "choice", "correct": "네, 처음 입어 봤어요. 어때요?", "correct_jp": "はい、初めて着てみました。どうですか？", "wrongs": ["네, 처음 입어요. 어때요?", "네, 처음 입을 거예요. 어때요?"], "explain_jp": "経験は「〜아/어 봤어요」。「입다＋어 봤어요」＝「입어 봤어요」です。", "keywords": ["처음", "입어 보다"]}, {"t": "line", "sp": "민지", "ko": "정말 잘 어울려요!", "jp": "本当によく似合っています！"}, {"t": "choice", "correct": "고마워요. 민지 씨도 한복 입어 봤어요?", "correct_jp": "ありがとう。ミンジさんも韓服を着たことがありますか？", "wrongs": ["고마워요. 민지 씨도 한복 입어요?", "고마워요. 민지 씨도 한복 입을 거예요?"], "explain_jp": "経験を聞く時は「〜아/어 봤어요？」。「입어요？」は現在の習慣、「입을 거예요？」は未来の予定を聞く形です。", "keywords": ["민지 씨", "한복", "입어 보다"]}, {"t": "line", "sp": "민지", "ko": "네, 어릴 때 설날에 입어 봤어요.", "jp": "はい、子どもの頃、旧正月に着たことがあります。"}, {"t": "line", "sp": "유키", "ko": "설날이요?", "jp": "旧正月ですか？"}, {"t": "line", "sp": "민지", "ko": "네, 우리 집은 설날에 한복을 입고 세배를 했거든요.", "jp": "はい、うちは旧正月に韓服を着て、セベ（新年のあいさつ）をしたんです。"}, {"t": "choice", "correct": "와, 멋있어요! 민지 씨도 오늘 입어 봐요.", "correct_jp": "わあ、すてきですね！ミンジさんも今日、着てみてください。", "wrongs": ["와, 멋있어요! 민지 씨도 오늘 입었어요.", "와, 멋있어요! 민지 씨도 오늘 입을 거예요."], "explain_jp": "「〜てみてください」は「입어 봐요」。봤어요（経験）・봐요（すすめる）・볼게요（自分の意志）の形の違いが、この課のポイントです。", "keywords": ["민지 씨", "오늘", "입어 보다"]}, {"t": "line", "sp": "민지", "ko": "좋아요! 저도 오랜만에 입어 볼게요.", "jp": "いいですね！私も久しぶりに着てみます。"}], "points": ["봤어요・봐요・볼게요：「〜てみる」のいろいろな形。입어 봤어요（着てみました）・입어 봐요（着てみてください）・입어 볼게요（着てみます）", "설날이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "잘 어울려요：服や髪形などをほめるときの言い方"], "pron": [["설날", "설랄"], ["오랜만에", "오랜마네"], ["잘 어울려요", "자 러울려요"]]}, {"n": 14, "pattern": "〜아/어서", "meaning_jp": "〜して／〜なので", "form": "語幹＋아/어서", "title": "一日の報告", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 오늘 어디에 가서 뭐 했어요?", "jp": "ユキさん、今日はどこに行って、何をしましたか？"}, {"t": "choice", "correct": "아침에 명동에 가서 쇼핑했어요.", "correct_jp": "朝、明洞に行って、買い物しました。", "wrongs": ["아침에 명동에 가니까 쇼핑했어요.", "아침에 명동에 가서 쇼핑해요."], "explain_jp": "動作の順番は「〜아/어서」。「가서 쇼핑했어요」のように、過去は文の最後で表します。", "keywords": ["아침", "명동", "쇼핑"]}, {"t": "line", "sp": "민지", "ko": "명동이요? 뭐 샀어요?", "jp": "明洞ですか？何を買いましたか？"}, {"t": "choice", "correct": "세일을 해서 화장품을 많이 샀어요.", "correct_jp": "セールをしていたので、化粧品をたくさん買いました。", "wrongs": ["세일을 하니까 화장품을 많이 샀어요.", "세일을 해서 화장품을 많이 살 거예요."], "explain_jp": "起きたことの理由は「-아/어서」が自然です。「해서」は「하다＋여서」の形です。", "keywords": ["세일", "화장품", "많이 사다"]}, {"t": "line", "sp": "민지", "ko": "아, 그래서 쇼핑백이 이렇게 많아요?", "jp": "あ、それでショッピングバッグがこんなに多いんですか？"}, {"t": "choice", "correct": "네. 오후에는 남산에 가서 케이블카를 탔어요.", "correct_jp": "はい。午後は南山に行って、ケーブルカーに乗りました。", "wrongs": ["네. 오후에는 남산에 가니까 케이블카를 탔어요.", "네. 오후에는 남산에 가서 케이블카를 타요."], "explain_jp": "動作の順番は「〜아/어서」。「가니까」は理由の形で順番は表せません。過去の話なので、最後は「탔어요」で締めます。", "keywords": ["오후", "남산", "케이블카 타다"]}, {"t": "line", "sp": "민지", "ko": "케이블카요? 무섭지 않았어요?", "jp": "ケーブルカーですか？怖くなかったですか？"}, {"t": "choice", "correct": "조금요. 그래도 경치가 좋아서 사진을 많이 찍었어요.", "correct_jp": "少しだけ。でも、景色がよかったので、写真をたくさん撮りました。", "wrongs": ["조금요. 그래도 경치가 좋으니까 사진을 많이 찍었어요.", "조금요. 그래도 경치가 좋아서 사진을 많이 찍어요."], "explain_jp": "起きたことの理由は「〜아/어서」が自然です。「좋으니까」より「좋아서」がこの流れでは自然で、最後は過去形「찍었어요」で締めます。", "keywords": ["경치", "좋아서", "사진 찍다"]}, {"t": "line", "sp": "민지", "ko": "와, 보여 주세요!", "jp": "わあ、見せてください！"}], "points": ["가서と좋아서：가서 쇼핑했어요 は順番、좋아서 찍었어요 は理由。どちらも文の最後で過去を表す", "명동이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "그래서：相手の話を受けて「それで」とつなぐ。그래서요?（それで？）と聞けば、話が続く"], "pron": [["화장품을", "화장푸믈"], ["무섭지", "무섭찌"], ["남산에", "남사네"]]}, {"n": 15, "pattern": "〜(으)니까", "meaning_jp": "〜から", "form": "語幹＋(으)니까", "title": "寒い日の約束", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 춥지 않아요?", "jp": "ユキさん、寒くないですか？"}, {"t": "line", "sp": "유키", "ko": "네, 손이 너무 차가워요.", "jp": "はい、手がすごく冷たいです。"}, {"t": "line", "sp": "민지", "ko": "추우니까 따뜻한 거 마실까요?", "jp": "寒いから、温かいものを飲みましょうか？"}, {"t": "choice", "correct": "좋아요. 그런데 경복궁은 언제 가요?", "correct_jp": "いいですね。ところで、景福宮にはいつ行きますか？", "wrongs": ["아니요, 추우니까 싫어요.", "좋아요. 그런데 경복궁은 언제 갔어요?"], "explain_jp": "「(으)니까」の後ろには「〜(으)ㄹ까요？」の誘いがよく来ます。誘いには「좋아요」で前向きに答えるのが自然です。", "keywords": ["좋다", "경복궁", "언제"]}, {"t": "line", "sp": "민지", "ko": "지금은 사람이 많으니까 오후 4시쯤 가요.", "jp": "今は人が多いから、午後4時ごろ行きましょう。"}, {"t": "line", "sp": "유키", "ko": "오후 4시요? 네, 좋아요.", "jp": "午後4時ですか？はい、いいですよ。"}, {"t": "line", "sp": "민지", "ko": "저 카페는 유자차가 맛있으니까 한번 마셔 보세요.", "jp": "あのカフェはゆず茶がおいしいから、一度飲んでみてください。"}, {"t": "choice", "correct": "유자차요? 와, 기대돼요!", "correct_jp": "ゆず茶ですか？わあ、楽しみです！", "wrongs": ["유자차예요? 와, 기대돼요!", "유자차요? 아니요, 안 마실래요."], "explain_jp": "聞き返す時は、母音で終わる言葉には 요? だけを付けます。「유자차예요？」は形が違います。", "keywords": ["유자차", "기대되다"]}], "points": ["추우니까 마실까요?：(으)니까 の後ろには、〜(으)ㄹ까요?（誘う）や 〜(으)세요（頼む）がよく来る", "오후 4시요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "따뜻한 거：거 は 것（もの・こと）の話し言葉の形。会話ではふつう 거 を使う"], "pron": [["사람이", "사라미"], ["낮에", "나제"], ["오후 4시쯤", "오후 네 시쯤"]]}, {"n": 16, "pattern": "〜아/어도 돼요?", "meaning_jp": "〜してもいいですか？", "form": "動詞＋아/어도 돼요?", "title": "韓服レンタル店", "partner": "직원", "script": [{"t": "choice", "correct": "저기요, 이 한복 입어 봐도 돼요?", "correct_jp": "すみません、この韓服、着てみてもいいですか？", "wrongs": ["저기요, 이 한복 입어 봤어요?", "저기요, 이 한복 입고 싶어요?"], "explain_jp": "許可を聞く時は「〜아/어도 돼요？」。第13課の「아/어 보다」と合わせると「〜してみてもいいですか」になります。", "keywords": ["이 한복", "입어 보다"]}, {"t": "line", "sp": "직원", "ko": "네, 입어 보세요.", "jp": "はい、着てみてください。"}, {"t": "line", "sp": "직원", "ko": "탈의실은 저쪽이에요.", "jp": "試着室はあちらです。"}, {"t": "line", "sp": "유키", "ko": "저쪽이요? 감사합니다.", "jp": "あちらですか？ありがとうございます。"}, {"t": "line", "sp": "민지", "ko": "와, 유키 씨, 정말 예뻐요!", "jp": "わあ、ユキさん、本当にきれいです！"}, {"t": "choice", "correct": "고마워요. 이거 입고 경복궁에 가도 돼요?", "correct_jp": "ありがとう。これを着て、景福宮に行ってもいいですか？", "wrongs": ["고마워요. 이거 입고 경복궁에 갔어요?", "고마워요. 이거 입고 경복궁에 가고 싶어요?"], "explain_jp": "「〜아/어도 돼요？」で許可を確かめます。「가고 싶어요？」は希望を聞く形で、許可の質問にはなりません。", "keywords": ["이거 입고", "경복궁", "가다"]}, {"t": "line", "sp": "직원", "ko": "네, 가도 돼요.", "jp": "はい、行ってもいいですよ。"}, {"t": "line", "sp": "직원", "ko": "그런데 오후 6시까지 돌아와 주세요.", "jp": "でも、午後6時までに戻ってきてください。"}, {"t": "line", "sp": "유키", "ko": "오후 6시요? 네, 알겠어요.", "jp": "午後6時ですか？はい、わかりました。"}, {"t": "line", "sp": "민지", "ko": "좋아요! 그럼 빨리 가요!", "jp": "いいですね！じゃあ、早く行きましょう！"}], "points": ["입어 봐도 돼요?：第13課の 아/어 보다 に 아/어도 돼요? を付けると、「〜してみてもいいですか」になる", "오후 6시요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "오후 6시까지：까지 は「まで」にも「までに」にも使う。오후 6시 は 오후 여섯 시 と読む"], "pron": [["탈의실", "타리실"], ["저쪽이요", "저쪼기요"], ["오후 6시", "오후 여섣씨"]]}, {"n": 17, "pattern": "〜더라고요", "meaning_jp": "〜でしたよ（体験）", "form": "語幹＋더라고요", "title": "市場の思い出", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 이번 여행 어땠어요?", "jp": "ユキさん、今回の旅行、どうでしたか？"}, {"t": "line", "sp": "유키", "ko": "정말 좋았어요.", "jp": "本当によかったです。"}, {"t": "choice", "correct": "신당동 중앙시장 떡볶이가 생각보다 맵더라고요.", "correct_jp": "新堂洞の中央市場のトッポッキ、思ったより辛かったですよ。", "wrongs": ["신당동 중앙시장 떡볶이가 생각보다 맵거든요.", "신당동 중앙시장 떡볶이가 생각보다 매울 거예요."], "explain_jp": "体験して感じたことは「〜더라고요」。「생각보다（思ったより）」とよく一緒に使います。", "keywords": ["신당동 중앙시장 떡볶이", "생각보다", "맵다"]}, {"t": "line", "sp": "민지", "ko": "하하, 그랬어요? 맛은 어땠어요?", "jp": "はは、そうでしたか？味はどうでしたか？"}, {"t": "choice", "correct": "맛있었어요! 그리고 시장 아주머니가 정말 친절하더라고요.", "correct_jp": "おいしかったです！それから、市場のおばさんが本当に親切だったんですよ。", "wrongs": ["맛있었어요! 그리고 시장 아주머니가 정말 친절하거든요.", "맛있었어요! 그리고 시장 아주머니가 정말 친절할 거예요."], "explain_jp": "実際に会って感じた印象は「〜더라고요」で伝えます。「거든요」は理由の補足用です。", "keywords": ["시장 아주머니", "친절하다"]}, {"t": "line", "sp": "민지", "ko": "아주머니요?", "jp": "おばさんですか？"}, {"t": "choice", "correct": "네. 어묵을 하나 더 주시더라고요.", "correct_jp": "はい。おでんをもう1つくださったんですよ。", "wrongs": ["네. 어묵을 하나 더 주시거든요.", "네. 어묵을 하나 더 주실 거예요."], "explain_jp": "実際に見て感じたことは「〜더라고요」。「주시거든요」は理由の補足、「주실 거예요」はまだ起きていない予想です。", "keywords": ["어묵 하나 더", "주시다"]}, {"t": "line", "sp": "민지", "ko": "와, 진짜요? 다음에 또 같이 가요.", "jp": "わあ、本当ですか？今度また一緒に行きましょう。"}, {"t": "line", "sp": "유키", "ko": "네, 꼭 또 올게요!", "jp": "はい、必ずまた来ます！"}], "points": ["생각보다：「思っていたのと違った」という気持ちが伝わる。더라고요 とよく一緒に使う", "아주머니요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "주시더라고요：주시다 は 주다（くれる）の丁寧な言い方。目上の人がしてくれたことを話すときに使う"], "pron": [["생각보다", "생각뽀다"], ["다음에", "다으메"], ["맛은", "마슨"]]}, {"n": 18, "pattern": "〜네요", "meaning_jp": "〜ですね", "form": "語幹＋네요／名詞＋이네요・네요", "title": "漢江公園の夜", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 여기가 한강 공원이에요.", "jp": "ユキさん、ここが漢江公園です。"}, {"t": "choice", "correct": "와, 야경이 정말 예쁘네요.", "correct_jp": "わあ、夜景が本当にきれいですね。", "wrongs": ["와, 야경이 정말 예뻐요.", "와, 야경이 정말 예쁠 거예요."], "explain_jp": "見たその場で感じたことは「〜네요」で伝えます。「예뻐요」はふつうの言い方で、感動のニュアンスが弱くなります。", "keywords": ["야경", "예쁘다"]}, {"t": "line", "sp": "민지", "ko": "그렇죠? 자, 이거 먹어 봐요.", "jp": "でしょう？さあ、これを食べてみてください。"}, {"t": "line", "sp": "민지", "ko": "한강 라면이에요.", "jp": "漢江ラーメンです。"}, {"t": "choice", "correct": "한강 라면이요? 와, 맛있네요!", "correct_jp": "漢江ラーメンですか？わあ、おいしいですね！", "wrongs": ["한강 라면이요? 와, 맛있어요!", "한강 라면이요? 와, 맛있을 거예요!"], "explain_jp": "食べて感じたその場の感想は「맛있네요」。「맛있을 거예요」は、まだ食べていない推測です。", "keywords": ["한강 라면", "맛있다"]}, {"t": "line", "sp": "민지", "ko": "밖에서 먹으면 더 맛있어요.", "jp": "外で食べると、もっとおいしいんです。"}, {"t": "choice", "correct": "그런데 벌써 마지막 밤이네요.", "correct_jp": "でも、もう最後の夜ですね。", "wrongs": ["그런데 벌써 마지막 밤이에요.", "그런데 벌써 마지막 밤일 거예요."], "explain_jp": "その場でしみじみ感じたことは「〜네요」。「밤이에요」はふつうの言い方、「밤일 거예요」は予想で、今の実感は表せません。", "keywords": ["벌써", "마지막 밤"]}, {"t": "line", "sp": "민지", "ko": "맞아요. 정말 아쉬워요.", "jp": "そうですね。本当に名残惜しいです。"}, {"t": "line", "sp": "유키", "ko": "꼭 또 올게요. 그때도 같이 와요.", "jp": "必ずまた来ます。そのときも一緒に来ましょう。"}], "points": ["예쁘네요・맛있네요：見たり食べたりして、その場で感じたことを 네요 で伝える", "한강 라면이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "마지막 밤이네요：名詞には 이네요（母音の後は 네요）を付ける。밤이네요・휴가네요"], "pron": [["밖에서", "바께서"], ["그렇죠", "그러쵸"], ["먹어 봐요", "머거 봐요"]]}, {"n": 19, "pattern": "〜어때요?", "meaning_jp": "〜はどうですか？", "form": "名詞＋어때요?／어땠어요?", "title": "次の旅行の相談", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 한국 여행 어땠어요?", "jp": "ユキさん、韓国旅行はどうでしたか？"}, {"t": "line", "sp": "유키", "ko": "정말 좋았어요.", "jp": "本当によかったです。"}, {"t": "line", "sp": "유키", "ko": "시장 구경이 제일 재미있었어요.", "jp": "市場めぐりがいちばん楽しかったです。"}, {"t": "line", "sp": "민지", "ko": "다행이네요. 다음에는 부산 어때요?", "jp": "よかったですね。次は釜山はどうですか？"}, {"t": "line", "sp": "민지", "ko": "바다가 정말 예뻐요.", "jp": "海が本当にきれいですよ。"}, {"t": "choice", "correct": "부산이요? 좋아요! 민지 씨도 일본에 오세요.", "correct_jp": "釜山ですか？いいですね！ミンジさんも日本に来てください。", "wrongs": ["부산요? 좋아요! 민지 씨도 일본에 오세요.", "부산이요? 좋아요! 민지 씨도 일본에 왔어요."], "explain_jp": "パッチムのある言葉を聞き返す時は「이요？」です。「부산」はパッチム ㄴ で終わるので「부산이요？」になります。", "keywords": ["부산", "일본", "오다"]}, {"t": "line", "sp": "민지", "ko": "저도 가고 싶어요. 언제가 좋아요?", "jp": "私も行きたいです。いつがいいですか？"}, {"t": "choice", "correct": "여름 방학 어때요? 제가 안내할게요.", "correct_jp": "夏休みはどうですか？私が案内しますね。", "wrongs": ["여름 방학 어땠어요? 제가 안내할게요.", "여름 방학이에요? 제가 안내할게요."], "explain_jp": "提案は「〜어때요？」。「어땠어요？」は終わったことの感想を聞く形です。", "keywords": ["여름 방학", "안내하다"]}, {"t": "line", "sp": "민지", "ko": "여름 방학이요? 좋아요, 꼭 갈게요!", "jp": "夏休みですか？いいですね、必ず行きます！"}, {"t": "line", "sp": "유키", "ko": "그럼, 여름에 또 만나요.", "jp": "じゃあ、夏にまた会いましょう。"}], "points": ["어때요?と어땠어요?：今の感想は 어때요?、終わったことの感想は 어땠어요? で聞く", "부산이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "부산 어때요?：어때요? は「〜はどうですか」と、相手に場所や日にちを提案するときにも使う"], "pron": [["일본에", "일보네"], ["부산이요", "부사니요"], ["꼭 갈게요", "꼭 깔께요"]]}, {"n": 20, "pattern": "〜것 같아요", "meaning_jp": "〜だと思います", "form": "連体形＋것 같아요", "title": "旅の最終日", "partner": "민지", "script": [{"t": "line", "sp": "민지", "ko": "유키 씨, 한국 여행 어땠어요?", "jp": "ユキさん、韓国旅行はどうでしたか？"}, {"t": "line", "sp": "유키", "ko": "정말 즐거웠어요. 벌써 마지막 날이네요.", "jp": "本当に楽しかったです。もう最後の日ですね。"}, {"t": "line", "sp": "민지", "ko": "일본에 돌아가면 뭐가 제일 그리울 것 같아요?", "jp": "日本に帰ったら、何がいちばん恋しくなると思いますか？"}, {"t": "choice", "correct": "음, 떡볶이가 제일 그리울 것 같아요.", "correct_jp": "うーん、トッポッキがいちばん恋しくなると思います。", "wrongs": ["음, 떡볶이가 제일 그리워요.", "음, 떡볶이가 제일 그리웠어요."], "explain_jp": "これからの気持ちの予想は「〜(으)ㄹ 것 같아요」。「그리워요」は今の気持ちの言い切りです。", "keywords": ["떡볶이", "제일 그립다"]}, {"t": "line", "sp": "민지", "ko": "떡볶이요? 일본에서도 먹을 수 있잖아요.", "jp": "トッポッキですか？日本でも食べられるじゃないですか。"}, {"t": "choice", "correct": "그래도 서울에서 먹는 게 더 좋은 것 같아요.", "correct_jp": "それでも、ソウルで食べるほうがいいと思います。", "wrongs": ["그래도 서울에서 먹는 게 더 좋아요.", "그래도 서울에서 먹는 게 더 좋았어요."], "explain_jp": "自分の意見をやわらかく言う時は「〜것 같아요」。「좋아요」は言い切りで、強くなります。", "keywords": ["서울에서 먹는 게", "더 좋다"]}, {"t": "choice", "correct": "그래서 여름 방학에 또 올 것 같아요.", "correct_jp": "だから、夏休みにまた来ると思います。", "wrongs": ["그래서 여름 방학에 또 와요.", "그래서 여름 방학에 또 왔어요."], "explain_jp": "これからの予想は「〜(으)ㄹ 것 같아요」。「와요」は言い切り、「왔어요」は過去で、未来の予想にはなりません。", "keywords": ["여름 방학", "또 오다"]}, {"t": "line", "sp": "민지", "ko": "여름 방학이요? 좋아요! 그때 또 같이 먹어요.", "jp": "夏休みですか？いいですね！そのとき、また一緒に食べましょう。"}, {"t": "choice", "correct": "네! 일본에 돌아가도 금방 또 오고 싶을 것 같아요.", "correct_jp": "はい！日本に帰っても、すぐまた来たくなると思います。", "wrongs": ["네! 일본에 돌아가도 금방 또 오고 싶어요.", "네! 일본에 돌아가도 금방 또 오고 싶었어요."], "explain_jp": "気持ちの予想も「〜(으)ㄹ 것 같아요」。「오고 싶어요」は今の希望そのもの、「오고 싶었어요」は過去の希望です。", "keywords": ["일본에 돌아가도", "또 오고 싶다"]}], "points": ["그리울 것 같아요：これから起きることや、これからの気持ちを、やわらかく予想して言う形", "여름 방학이요?：聞いた言葉に 이요?（母音の後は 요?）を付けて確かめる", "더 좋은 것 같아요：今感じていることを、やわらかく言う形。自分の意見を言うときにもよく使う"], "pron": [["즐거웠어요", "즐거워써요"], ["잖아요", "자나요"], ["돌아가면", "도라가면"]]}];
+    </script>
+    <script>
+      (function () {
+        "use strict";
+
+        var LS_KEY = "kakeru_v1";
+        var DOW = ["日", "月", "火", "水", "木", "金", "土"];
+        var DOW_MON = ["月", "火", "水", "木", "金", "土", "日"];
+        var KW_MISS_WRONG = "キーワードモードでまだ言えませんでした";
+
+        /* ---------- state ---------- */
+        function loadState() {
+          try {
+            var s = JSON.parse(localStorage.getItem(LS_KEY));
+            if (s && s.days && s.lessons && Array.isArray(s.cards)) {
+              if (!s.spoken) s.spoken = {};
+              /* Speaking self-check levels: "perfect" | "partial" | "hard".
+                 Records saved by the old binary check stored `true` for
+                 言えました — those carry over as "perfect", never reset. */
+              Object.keys(s.spoken).forEach(function (k) {
+                if (s.spoken[k] === true) s.spoken[k] = "perfect";
+                else if (s.spoken[k] !== "perfect" && s.spoken[k] !== "partial" && s.spoken[k] !== "hard") delete s.spoken[k];
+              });
+              if (typeof s.jp !== "boolean") s.jp = true;
+              if (s.speed !== 0.75) s.speed = 1;
+              if (typeof s.learnerCode !== "string") s.learnerCode = "";
+              return s;
+            }
+          } catch (e) {}
+          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "" };
+        }
+        var state = loadState();
+        function save() {
+          try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        /* ---------- helpers ---------- */
+        function $(id) { return document.getElementById(id); }
+        function el(tag, cls, text) {
+          var e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (text != null) e.textContent = text;
+          return e;
+        }
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function dkey(d) {
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+        }
+        function todayKey() { return dkey(new Date()); }
+        function parseKey(key) { return new Date(key + "T00:00:00"); }
+        function fmtDate(key) {
+          var d = parseKey(key);
+          return (d.getMonth() + 1) + "月" + d.getDate() + "日（" + DOW[d.getDay()] + "）";
+        }
+        function dayRec(key) {
+          if (!state.days[key]) state.days[key] = { seconds: 0, sessions: [], manual: [] };
+          return state.days[key];
+        }
+        function daySeconds(key) {
+          var d = state.days[key];
+          return d ? (d.seconds || 0) : 0;
+        }
+        function toMin(sec) { return Math.round(sec / 60); }
+        function sceneByN(n) {
+          for (var i = 0; i < SCENES.length; i++) if (SCENES[i].n === n) return SCENES[i];
+          return null;
+        }
+        /* Speaker names are lesson content in the data; the UI shows
+           them in Japanese so the controls read in one language. */
+        function nameJp(name) {
+          return { "민지": "ミンジ", "유키": "ユキ", "직원": "店員", "준호": "ジュノ" }[name] || name;
+        }
+        function shuffle(arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+        /* Auto-scroll to the newest scene element, inside the page's
+           own scroll container. The dock and tab bar are layers below
+           that container, never overlays, so the aim needs no bar
+           clearance: each pass recomputes from the live rect and
+           scrolls just far enough that the target's bottom edge rests
+           16px above the container's bottom edge. The re-aim passes
+           still matter: a one-shot measurement lands short whenever
+           the layout grows after it was taken (the webfont swapping in
+           re-wraps a card's text and pushes its foot further down),
+           and a smooth scroll issued while another is in flight can be
+           dropped. So: aim in instant steps, and re-aim on later
+           passes. Passes stop if the learner scrolls up themselves,
+           and a newer scrollEnd call supersedes an older target's
+           pending passes. */
+        var scrollGen = 0;
+        var scrollSetY = null;
+        function scrollEnd(node) {
+          var gen = ++scrollGen;
+          scrollSetY = null;
+          [30, 350, 800, 1400].forEach(function (delay) {
+            setTimeout(function () { scrollPass(gen, node); }, delay);
+          });
+        }
+        function scrollPass(gen, node) {
+          if (gen !== scrollGen || !node || !node.isConnected) return;
+          var sc = $("scrollArea");
+          /* We already scrolled once for this target and the view now
+             sits higher than where we left it: the learner scrolled up
+             on purpose, so stop correcting. */
+          if (scrollSetY != null && sc.scrollTop < scrollSetY - 2) return;
+          var dy = node.getBoundingClientRect().bottom - (sc.getBoundingClientRect().bottom - 16);
+          if (dy > 1) {
+            sc.scrollBy({ top: dy, behavior: "auto" });
+            scrollSetY = sc.scrollTop;
+          }
+        }
+        /* Next dock: the one visible way forward. showDock takes
+           over from whichever in-flow next button the current turn just
+           created (that copy is hidden by the caller); the handler keeps
+           the same token/phase guards as the in-flow button it replaces,
+           so a stale dock press can never skip a later turn. */
+        var dockHandler = null;
+        function showDock(label, handler) {
+          var dock = $("nextDock");
+          var btn = $("nextDockBtn");
+          btn.textContent = label;
+          btn.disabled = false;
+          dockHandler = handler;
+          dock.classList.remove("hidden");
+        }
+        function hideDock() {
+          dockHandler = null;
+          $("nextDock").classList.add("hidden");
+        }
+        $("nextDockBtn").addEventListener("click", function () {
+          if (!dockHandler) return;
+          var h = dockHandler;
+          $("nextDockBtn").disabled = true;
+          h();
+        });
+
+        function choiceIdxs(sc) {
+          var out = [];
+          sc.script.forEach(function (item, i) { if (item.t === "choice") out.push(i); });
+          return out;
+        }
+
+        /* ---------- audio ---------- */
+        var audio = new Audio();
+        audio.preload = "auto";
+        function playSrc(src) {
+          try {
+            audio.pause();
+            audio.src = src;
+            audio.playbackRate = state.speed;
+            var p = audio.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
+        }
+        function audioFile(n, idx) { return "assets/audio/l" + pad(n) + "_s" + pad(idx + 1) + ".mp3"; }
+        function makePlayBtn(src, label) {
+          var b = el("button", "play-btn", "▶");
+          b.type = "button";
+          b.setAttribute("aria-label", label || "音声を聞く");
+          b.addEventListener("click", function () { playSrc(src); });
+          return b;
+        }
+
+        /* ---------- speed toggle ---------- */
+        function applySpeed() {
+          $("speedNormal").classList.toggle("on", state.speed === 1);
+          $("speedSlow").classList.toggle("on", state.speed === 0.75);
+          try { audio.playbackRate = state.speed; } catch (e) {}
+        }
+        $("speedNormal").addEventListener("click", function () { state.speed = 1; save(); applySpeed(); });
+        $("speedSlow").addEventListener("click", function () { state.speed = 0.75; save(); applySpeed(); });
+        applySpeed();
+
+        /* ---------- JP toggle (global) ---------- */
+        var jpBtn = $("jpToggle");
+        function applyJp() {
+          jpBtn.classList.toggle("on", state.jp);
+          jpBtn.setAttribute("aria-pressed", state.jp ? "true" : "false");
+          document.body.classList.toggle("nojp", !state.jp);
+        }
+        jpBtn.addEventListener("click", function () {
+          state.jp = !state.jp;
+          save();
+          applyJp();
+        });
+        var jpStyle = document.createElement("style");
+        jpStyle.textContent = "body.nojp .jp-line{display:none !important;} body.nojp .jp-mini{display:none !important;}";
+        document.head.appendChild(jpStyle);
+        applyJp();
+
+        /* per-bubble JP line + toggle button */
+        function makeJpLine(text) {
+          var s = el("span", "jp-line", text);
+          s.lang = "ja";
+          return s;
+        }
+        function makeJpToggle(jpLine) {
+          var b = el("button", "jp-mini", "日本語訳を隠す");
+          b.type = "button";
+          b.addEventListener("click", function () {
+            var off = jpLine.classList.toggle("bubble-off");
+            b.textContent = off ? "日本語訳を見る" : "日本語訳を隠す";
+          });
+          return b;
+        }
+
+        /* ---------- views ---------- */
+        var currentView = "home";
+        var speakEnterAt = null;
+
+        function flushSpeakTime() {
+          if (speakEnterAt != null) {
+            var sec = Math.round((Date.now() - speakEnterAt) / 1000);
+            if (sec > 0) {
+              dayRec(todayKey()).seconds += sec;
+              save();
+            }
+            speakEnterAt = null;
+          }
+        }
+        setInterval(function () {
+          if (currentView === "speak" && speakEnterAt != null) {
+            var sec = Math.round((Date.now() - speakEnterAt) / 1000);
+            if (sec >= 20) {
+              dayRec(todayKey()).seconds += sec;
+              save();
+              speakEnterAt = Date.now();
+            }
+          }
+        }, 5000);
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) flushSpeakTime();
+          else if (currentView === "speak") speakEnterAt = Date.now();
+        });
+
+        function clearRunTimers() {
+          if (!run) return;
+          run.timers.forEach(function (t) { clearTimeout(t); });
+          run.timers = [];
+          audio.onended = null;
+        }
+        function showView(v) {
+          if (currentView === "speak" && v !== "speak") flushSpeakTime();
+          if (v === "speak") speakEnterAt = Date.now();
+          currentView = v;
+          clearRunTimers();
+          run = null;
+          hideDock();
+          try { audio.pause(); } catch (e) {}
+          ["home", "scene", "speak", "records"].forEach(function (name) {
+            $("view-" + name).classList.toggle("hidden", name !== v);
+          });
+          var tabs = document.querySelectorAll("nav.tabbar button");
+          tabs.forEach(function (b) {
+            b.classList.toggle("on", b.getAttribute("data-view") === v);
+          });
+          if (v === "home") renderHome();
+          if (v === "speak") renderSpeak();
+          if (v === "records") renderRecords();
+          $("scrollArea").scrollTo(0, 0);
+        }
+        document.querySelectorAll("nav.tabbar button").forEach(function (b) {
+          b.addEventListener("click", function () { showView(b.getAttribute("data-view")); });
+        });
+
+        /* ---------- home ---------- */
+        function computeStreak() {
+          var streak = 0;
+          var d = new Date();
+          if (daySeconds(dkey(d)) <= 0) d.setDate(d.getDate() - 1);
+          while (daySeconds(dkey(d)) > 0) {
+            streak++;
+            d.setDate(d.getDate() - 1);
+          }
+          return streak;
+        }
+        function renderHome() {
+          var tk = todayKey();
+          var day = state.days[tk];
+          var now = new Date();
+          $("todayDateLabel").textContent = "· " + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + DOW[now.getDay()] + "）";
+          $("todayMin").textContent = toMin(daySeconds(tk));
+          var doneSet = {};
+          if (day && day.sessions) day.sessions.forEach(function (s) { doneSet[s.n] = true; });
+          $("todayDone").textContent = Object.keys(doneSet).length;
+          $("streak").textContent = computeStreak();
+
+          /* week graph (Mon-Sun) */
+          var wg = $("weekGraph");
+          wg.innerHTML = "";
+          var monday = new Date(now);
+          var offset = (now.getDay() + 6) % 7;
+          monday.setDate(now.getDate() - offset);
+          var mins = [];
+          var max = 0;
+          for (var i = 0; i < 7; i++) {
+            var d = new Date(monday);
+            d.setDate(monday.getDate() + i);
+            var m = toMin(daySeconds(dkey(d)));
+            mins.push(m);
+            if (m > max) max = m;
+          }
+          for (var j = 0; j < 7; j++) {
+            var dd = new Date(monday);
+            dd.setDate(monday.getDate() + j);
+            var isToday = dkey(dd) === tk;
+            var col = el("div", "col" + (isToday ? " today" : ""));
+            var zone = el("div", "bar-zone");
+            var bar = el("div", "bar" + (isToday ? " today" : ""));
+            var pct = max > 0 ? Math.max(8, Math.round((mins[j] / max) * 100)) : 4;
+            bar.style.height = pct + "%";
+            zone.appendChild(bar);
+            col.appendChild(el("div", "min", mins[j] > 0 ? mins[j] + "分" : ""));
+            col.appendChild(zone);
+            col.appendChild(el("div", "dow", DOW_MON[j]));
+            wg.appendChild(col);
+          }
+
+          /* lesson list */
+          var list = $("patternList");
+          list.innerHTML = "";
+          SCENES.forEach(function (sc) {
+            var li = el("li");
+            var btn = el("button", "prow");
+            btn.type = "button";
+            var num = el("span", "pnum c" + (sc.n % 6), String(sc.n));
+            var main = el("span", "pmain");
+            main.appendChild(el("span", "ppattern", sc.pattern));
+            var meta = el("span", "pmeta");
+            var metaJp = el("span", null, "第" + sc.n + "課 · " + sc.meaning_jp + " · ");
+            metaJp.lang = "ja";
+            meta.appendChild(metaJp);
+            var t = el("span", "title-jp", "「" + sc.title + "」");
+            t.lang = "ja";
+            meta.appendChild(t);
+            meta.appendChild(document.createTextNode(" · 相手役 " + nameJp(sc.partner)));
+            main.appendChild(meta);
+            var status = el("span", "pstatus");
+            var rec = state.lessons[sc.n];
+            if (rec && rec.best != null) {
+              status.appendChild(el("span", "badge-done", "完了 ✓"));
+              if (rec.kw) status.appendChild(el("span", "badge-kw", "キーワード ✓"));
+              status.appendChild(el("span", "best", "最高 " + rec.best + "点"));
+            } else {
+              status.appendChild(el("span", "badge-yet", "始める ›"));
+            }
+            btn.appendChild(num);
+            btn.appendChild(main);
+            btn.appendChild(status);
+            btn.addEventListener("click", function () { openLesson(sc.n); });
+            li.appendChild(btn);
+            list.appendChild(li);
+          });
+        }
+
+        /* ---------- scene player ---------- */
+        var run = null;
+
+        function pronListEl(sc) {
+          var ul = el("ul", "pron-list");
+          sc.pron.forEach(function (p) {
+            var li = el("li");
+            li.appendChild(el("span", "p-word", p[0]));
+            li.appendChild(el("span", "p-arrow", "→"));
+            li.appendChild(el("span", "p-read", "[" + p[1] + "]"));
+            ul.appendChild(li);
+          });
+          return ul;
+        }
+        function pointsListEl(sc) {
+          var ul = el("ul", "points-list");
+          sc.points.forEach(function (p) {
+            var li = el("li", null, p);
+            li.lang = "ja";
+            ul.appendChild(li);
+          });
+          return ul;
+        }
+
+        function setSceneChrome(sc, modeLabel) {
+          $("sceneTitle").textContent = "第" + sc.n + "課 「" + sc.title + "」";
+          $("scenePattern").textContent = sc.pattern + " · " + sc.meaning_jp;
+          $("modeLabel").textContent = modeLabel || "";
+        }
+
+        /* lesson intro (장면 시작 전 정보 영역) */
+        function openLesson(n) {
+          var sc = sceneByN(n);
+          if (!sc) return;
+          if (currentView === "speak") flushSpeakTime();
+          clearRunTimers();
+          run = null;
+          hideDock();
+          try { audio.pause(); } catch (e) {}
+          currentView = "scene";
+          ["home", "scene", "speak", "records"].forEach(function (name) {
+            $("view-" + name).classList.toggle("hidden", name !== "scene");
+          });
+          document.querySelectorAll("nav.tabbar button").forEach(function (b) {
+            b.classList.remove("on");
+          });
+          setSceneChrome(sc, "場面紹介");
+          $("turnProgress").innerHTML = "";
+          $("chat").innerHTML = "";
+          $("sceneFooter").innerHTML = "";
+
+          var intro = $("sceneIntro");
+          intro.innerHTML = "";
+          var card = el("div", "card");
+          card.appendChild(el("div", "intro-pattern", sc.pattern));
+          card.appendChild(el("div", "intro-form", sc.form));
+          var introMeta = el("div", "intro-meta");
+          var imJp = el("span", null, "第" + sc.n + "課 · " + sc.meaning_jp);
+          imJp.lang = "ja";
+          introMeta.appendChild(imJp);
+          introMeta.appendChild(document.createTextNode("\n場面："));
+          var imTitle = el("span", null, sc.title);
+          imTitle.lang = "ja";
+          introMeta.appendChild(imTitle);
+          introMeta.appendChild(document.createTextNode(" · 相手役：" + nameJp(sc.partner) + " · 自分はユキ役"));
+          introMeta.style.whiteSpace = "pre-line";
+          card.appendChild(introMeta);
+          card.appendChild(el("div", "sec-title", "🔊 発音ポイント・この課の発音"));
+          card.appendChild(pronListEl(sc));
+          var btns = el("div", "result-btns");
+          var startBtn = el("button", "btn block", "ロールプレイ開始 ▶");
+          startBtn.type = "button";
+          startBtn.addEventListener("click", function () { startRun(n, "full", null); });
+          btns.appendChild(startBtn);
+          var rec = state.lessons[n];
+          if (rec && rec.best != null) {
+            var kwBtn = el("button", "btn block sky", "🔑 キーワードで話す");
+            kwBtn.type = "button";
+            kwBtn.addEventListener("click", function () { startRun(n, "keyword", null); });
+            btns.appendChild(kwBtn);
+          }
+          var listBtn = el("button", "btn block sub", "一覧へ");
+          listBtn.type = "button";
+          listBtn.addEventListener("click", function () { showView("home"); });
+          btns.appendChild(listBtn);
+          card.appendChild(btns);
+          intro.appendChild(card);
+          $("scrollArea").scrollTo(0, 0);
+        }
+
+        function startRun(n, mode, reviewIdxs) {
+          var sc = sceneByN(n);
+          if (!sc) return;
+          hideDock();
+          if (currentView === "speak") flushSpeakTime();
+          currentView = "scene";
+          ["home", "scene", "speak", "records"].forEach(function (name) {
+            $("view-" + name).classList.toggle("hidden", name !== "scene");
+          });
+          document.querySelectorAll("nav.tabbar button").forEach(function (b) {
+            b.classList.remove("on");
+          });
+          run = {
+            scene: sc,
+            mode: mode,
+            reviewSet: null,
+            pos: 0,
+            phase: "line",
+            token: 0,
+            timers: [],
+            results: [],
+            startAt: Date.now(),
+            attempted: false,
+            firstWrong: null,
+            cardShown: false,
+            cardBar: null,
+            cardBtn: null
+          };
+          if (mode === "review" && reviewIdxs) {
+            run.reviewSet = {};
+            reviewIdxs.forEach(function (i) { run.reviewSet[i] = true; });
+          }
+          setSceneChrome(sc, mode === "keyword" ? "🔑 キーワードモード" : mode === "review" ? "間違えた文の復習" : "ロールプレイ");
+          $("sceneIntro").innerHTML = "";
+          $("chat").innerHTML = "";
+          $("sceneFooter").innerHTML = "";
+          $("scrollArea").scrollTo(0, 0);
+          step();
+        }
+        $("sceneBack").addEventListener("click", function () { showView("home"); });
+
+        function renderProgress() {
+          var tp = $("turnProgress");
+          tp.innerHTML = "";
+          run.scene.script.forEach(function (_, i) {
+            var s = el("span");
+            if (i < run.pos) s.className = "done";
+            else if (i === run.pos) s.className = "now";
+            tp.appendChild(s);
+          });
+        }
+
+        function later(fn, ms) {
+          var t = setTimeout(fn, ms);
+          run.timers.push(t);
+          return t;
+        }
+
+        function step() {
+          if (!run) return;
+          renderProgress();
+          var sc = run.scene;
+          if (run.pos >= sc.script.length) { finishRun(); return; }
+          var idx = run.pos;
+          var item = sc.script[idx];
+          run.token++;
+          run.attempted = false;
+          run.firstWrong = null;
+          run.cardShown = false;
+          if (item.t === "line") {
+            run.phase = "line";
+            renderLine(item, idx);
+          } else if (run.mode === "review" && !(run.reviewSet && run.reviewSet[idx])) {
+            /* review mode: choices not in the review set are auto-answered */
+            run.phase = "line";
+            postMyBubble(item, idx, false);
+            var tk = run.token;
+            later(function () { if (run && run.token === tk) advance(); }, 1200);
+            scrollEnd($("chat").lastChild);
+          } else if (run.mode === "keyword") {
+            run.phase = "choice";
+            renderKeyword(item, idx);
+          } else {
+            run.phase = "choice";
+            renderChoice(item, idx);
+          }
+        }
+
+        function advance() {
+          if (!run) return;
+          hideDock();
+          if (run.lineBar) { run.lineBar.remove(); run.lineBar = null; }
+          if (run.fbBtn) { run.fbBtn.disabled = true; run.fbBtn = null; }
+          if (run.cardBtn) { run.cardBtn.disabled = true; run.cardBtn = null; }
+          clearRunTimers();
+          run.timers = [];
+          audio.onended = null;
+          run.pos++;
+          step();
+        }
+
+        function bubbleEl(item, idx, isYuki) {
+          var sc = run ? run.scene : sceneByN(item._n);
+          var msg = el("div", "msg " + (isYuki ? "me" : "partner"));
+          if (!isYuki) msg.appendChild(el("div", "avatar", nameJp(item.sp).charAt(0)));
+          var col = el("div", "msg-col");
+          col.appendChild(el("div", "sp-name", isYuki ? "ユキ（自分のセリフ）" : nameJp(item.sp)));
+          var row = el("div", "bubble-row");
+          var bubble = el("div", "bubble");
+          bubble.appendChild(document.createTextNode(item.ko != null ? item.ko : item.correct));
+          var jp = makeJpLine(item.jp != null ? item.jp : item.correct_jp);
+          bubble.appendChild(jp);
+          bubble.appendChild(makeJpToggle(jp));
+          row.appendChild(bubble);
+          row.appendChild(makePlayBtn(audioFile(sc.n, idx), "もう一度聞く"));
+          col.appendChild(row);
+          msg.appendChild(col);
+          return msg;
+        }
+
+        function renderLine(item, idx) {
+          var sc = run.scene;
+          var isYuki = item.sp === "유키";
+          var chat = $("chat");
+          var msg = bubbleEl(item, idx, isYuki);
+          chat.appendChild(msg);
+          var tk = run.token;
+          /* Lines never advance on their own: no audio.onended chain and no
+             timer. The audio element is shared by every play button, so the
+             old onended advance turned any replay press into a hidden
+             advance trigger — the rest of the dialogue then poured out by
+             itself and the learner could not practise at their own pace.
+             Only the 다음 button below moves the scene forward. */
+          if (!isYuki) playSrc(audioFile(sc.n, idx));
+          var bar = el("div", "action-bar");
+          var nextBtn = el("button", "mini-btn", "次へ ▶");
+          nextBtn.type = "button";
+          nextBtn.addEventListener("click", function () {
+            if (run && run.token === tk && run.phase === "line") advance();
+          });
+          bar.appendChild(nextBtn);
+          chat.appendChild(bar);
+          run.lineBar = bar;
+          /* The dock is this turn's visible next button; the in-flow copy
+             stays in the DOM (advance() removes it) but hidden, so there
+             is never a second 次へ on screen. */
+          bar.classList.add("hidden");
+          showDock("次へ ▶", function () {
+            if (run && run.token === tk && run.phase === "line") advance();
+          });
+          scrollEnd(bar);
+        }
+
+        function postMyBubble(item, idx, animateScroll) {
+          var chat = $("chat");
+          if (run.lineBar) { run.lineBar.remove(); run.lineBar = null; }
+          var msg = bubbleEl(item, idx, true);
+          chat.appendChild(msg);
+          if (animateScroll !== false) scrollEnd(msg);
+          return msg;
+        }
+
+        function renderChoice(item, idx) {
+          hideDock();
+          var sc = run.scene;
+          var chat = $("chat");
+          var choices = el("div", "choices");
+          choices.appendChild(el("div", "clabel", "ユキのセリフを選んでください 👇"));
+          var opts = shuffle(
+            [{ text: item.correct, ok: true }].concat(
+              item.wrongs.map(function (w) { return { text: w, ok: false }; })
+            )
+          );
+          opts.forEach(function (opt) {
+            var b = el("button", "choice", opt.text);
+            b.type = "button";
+            b.addEventListener("click", function () { pickChoice(opt, b, choices, item, idx); });
+            choices.appendChild(b);
+          });
+          chat.appendChild(choices);
+          run.currentChoices = choices;
+          scrollEnd(choices);
+        }
+
+        function pickChoice(opt, btn, choicesEl, item, idx) {
+          if (!run || run.phase !== "choice") return;
+          var sc = run.scene;
+          if (opt.ok) {
+            run.phase = "feedback";
+            choicesEl.remove();
+            if (run.cardBar) { run.cardBar.remove(); run.cardBar = null; }
+            run.cardBtn = null;
+            run.results.push({ idx: idx, ok: !run.attempted, wrongText: run.firstWrong });
+            postMyBubble(item, idx);
+            playSrc(audioFile(sc.n, idx));
+            var fb = el("div", "feedback good");
+            fb.appendChild(el("div", "f-title", run.attempted ? "⭕ 正解！訂正カードをもう一度読んでみましょう" : "⭕ よくできました！"));
+            fb.appendChild(makeJpLine(item.correct_jp));
+            chatAppendFeedback(fb, idx);
+          } else {
+            btn.disabled = true;
+            btn.classList.add("picked-wrong");
+            if (!run.attempted) {
+              run.attempted = true;
+              run.firstWrong = opt.text;
+              recordCard(sc, idx, opt.text);
+            }
+            if (!run.cardShown) {
+              run.cardShown = true;
+              var card = buildCardEl(sc, idx, opt.text, null);
+              /* The way forward lives INSIDE the correction card, as a
+                 full-width button at the card's foot. A separate bar under
+                 the card failed in practice: scrollIntoView parked it
+                 behind the fixed bottom tab bar, so the learner saw the
+                 card with no visible way on and was stuck unless they
+                 happened to tap the correct choice. Inside the card, the
+                 button cannot be separated from what they are reading. */
+              var actions = el("div", "cc-actions");
+              var nb = el("button", "btn block", "次へ ▶");
+              nb.type = "button";
+              var cardToken = run.token;
+              nb.addEventListener("click", function () {
+                /* Only this turn's button may skip: the card stays in the
+                   scrollback, and a stale press on it must not skip the
+                   turn the learner is currently on. */
+                if (!run || run.token !== cardToken || run.phase !== "choice") return;
+                nb.disabled = true;
+                skipWithAnswer(choicesEl, item, idx);
+              });
+              actions.appendChild(nb);
+              card.appendChild(actions);
+              choicesEl.parentNode.insertBefore(card, choicesEl.nextSibling);
+              run.cardBar = actions;
+              run.cardBtn = nb;
+              /* On a short laptop window this card's foot — and the button
+                 in it — kept landing out of reach no matter how the
+                 auto-scroll aimed. The in-flow dock below the scroll area
+                 is now the visible way on; the in-card copy is hidden so
+                 the learner sees exactly one red 次へ, always in reach.
+                 The dock handler carries the same turn guard as the
+                 in-card button: skip this turn, counted as a miss. */
+              actions.classList.add("hidden");
+              showDock("次へ ▶", function () {
+                if (!run || run.token !== cardToken || run.phase !== "choice") return;
+                nb.disabled = true;
+                skipWithAnswer(choicesEl, item, idx);
+              });
+              playSrc(audioFile(sc.n, idx));
+              scrollEnd(card);
+            }
+          }
+        }
+
+        /* "다음" inside a correction card: count this turn as a miss (the
+           card and the first wrong pick are already recorded), show Yuki's
+           correct line as her bubble, and move on to the next turn. */
+        function skipWithAnswer(choicesEl, item, idx) {
+          if (!run || run.phase !== "choice") return;
+          run.phase = "feedback";
+          choicesEl.remove();
+          if (run.cardBar) { run.cardBar.remove(); run.cardBar = null; }
+          run.cardBtn = null;
+          run.results.push({ idx: idx, ok: false, wrongText: run.firstWrong });
+          postMyBubble(item, idx);
+          advance();
+        }
+
+        function renderKeyword(item, idx) {
+          hideDock();
+          var sc = run.scene;
+          var chat = $("chat");
+          var box = el("div", "choices");
+          box.appendChild(el("div", "clabel", "🔑 キーワードだけを見て、ユキのセリフを声に出して言ってみましょう"));
+          var chips = el("div", "kw-chips");
+          item.keywords.forEach(function (k) { chips.appendChild(el("span", "kw-chip", k)); });
+          box.appendChild(chips);
+          var actions = el("div", "kw-actions");
+          var saidBtn = el("button", "btn mint", "言えました");
+          saidBtn.type = "button";
+          saidBtn.addEventListener("click", function () { keywordAnswer(true, box, item, idx); });
+          var yetBtn = el("button", "btn sub", "まだ難しいです");
+          yetBtn.type = "button";
+          yetBtn.addEventListener("click", function () { keywordAnswer(false, box, item, idx); });
+          actions.appendChild(saidBtn);
+          actions.appendChild(yetBtn);
+          box.appendChild(actions);
+          chat.appendChild(box);
+          run.currentChoices = box;
+          scrollEnd(box);
+        }
+
+        function keywordAnswer(said, box, item, idx) {
+          if (!run || run.phase !== "choice") return;
+          var sc = run.scene;
+          run.phase = "feedback";
+          box.remove();
+          run.results.push({ idx: idx, ok: said, wrongText: said ? null : KW_MISS_WRONG });
+          if (!said) recordCard(sc, idx, KW_MISS_WRONG);
+          postMyBubble(item, idx);
+          playSrc(audioFile(sc.n, idx));
+          var fb = el("div", "feedback " + (said ? "good" : "bad"));
+          fb.appendChild(el("div", "f-title", said ? "⭕ いいですね！正解と比べてみましょう" : "💡 正解を確認して、真似して言ってみましょう"));
+          fb.appendChild(makeJpLine(item.correct_jp));
+          var kwEx = el("div", "f-explain", item.explain_jp);
+          kwEx.lang = "ja";
+          fb.appendChild(kwEx);
+          chatAppendFeedback(fb, idx);
+        }
+
+        function chatAppendFeedback(fb, idx) {
+          var chat = $("chat");
+          /* No play button in this box: the correct line was just posted
+             as Yuki's bubble directly above, and that bubble already has
+             its own play button playing this same audio file. A second
+             blue play button here only duplicated it, so the red 다음
+             button stands alone as the box's one action. */
+          var actions = el("div", "f-actions");
+          var last = run.pos + 1 >= run.scene.script.length;
+          var nextBtn = el("button", "mini-btn primary", last ? "結果を見る ▶" : "次へ ▶");
+          nextBtn.type = "button";
+          var fbToken = run.token;
+          nextBtn.addEventListener("click", function () {
+            /* Only this turn's button may advance. Older feedback cards stay
+               in the scrollback, and a stale 다음 press there must not skip
+               the turn the learner is currently on. */
+            if (!run || run.token !== fbToken || run.phase !== "feedback") return;
+            nextBtn.disabled = true;
+            advance();
+          });
+          run.fbBtn = nextBtn;
+          actions.appendChild(nextBtn);
+          fb.appendChild(actions);
+          chat.appendChild(fb);
+          /* Same dock treatment as the correction card: this box's red
+             next button is mirrored into the in-flow dock below the
+             scroll area and the in-flow copy hidden, so it cannot be
+             stranded below the fold on a short window. */
+          actions.classList.add("hidden");
+          showDock(last ? "結果を見る ▶" : "次へ ▶", function () {
+            if (!run || run.token !== fbToken || run.phase !== "feedback") return;
+            nextBtn.disabled = true;
+            advance();
+          });
+          scrollEnd(fb);
+        }
+
+        function recordCard(sc, idx, wrongText) {
+          var item = sc.script[idx];
+          var key = sc.n + "-" + idx;
+          var found = null;
+          state.cards.forEach(function (c) { if (c.key === key) found = c; });
+          if (found) {
+            /* Backfill the creation date for cards saved before it was
+               tracked: a card wronged exactly once so far was created
+               on its `last` date. */
+            if (!found.first && found.count === 1) found.first = found.last;
+            found.count++;
+            found.last = todayKey();
+            found.wrong = wrongText;
+          } else {
+            state.cards.push({
+              key: key, n: sc.n, idx: idx, title: sc.title, pattern: sc.pattern,
+              wrong: wrongText, correct: item.correct, correct_jp: item.correct_jp,
+              explain_jp: item.explain_jp, count: 1, last: todayKey(), first: todayKey()
+            });
+          }
+          save();
+        }
+
+        function finishRun() {
+          hideDock();
+          renderProgress();
+          var sc = run.scene;
+          var mode = run.mode;
+          var elapsed = Math.max(1, Math.round((Date.now() - run.startAt) / 1000));
+          var totalChoices = run.results.length;
+          var okCount = run.results.filter(function (r) { return r.ok; }).length;
+          var score = totalChoices ? Math.round((okCount / totalChoices) * 100) : 100;
+          var day = dayRec(todayKey());
+          day.seconds += elapsed;
+
+          if (mode === "full") {
+            day.sessions.push({ n: sc.n, title: sc.title, score: score, seconds: elapsed, at: Date.now(), mode: "full" });
+            var rec = state.lessons[sc.n] || { best: null, last: null, count: 0, kw: false };
+            rec.best = rec.best == null ? score : Math.max(rec.best, score);
+            rec.last = todayKey();
+            rec.count = (rec.count || 0) + 1;
+            state.lessons[sc.n] = rec;
+          } else if (mode === "keyword") {
+            day.sessions.push({ n: sc.n, title: sc.title, score: score, seconds: elapsed, at: Date.now(), mode: "keyword" });
+            var rec2 = state.lessons[sc.n] || { best: null, last: null, count: 0, kw: false };
+            rec2.kw = true;
+            rec2.last = todayKey();
+            state.lessons[sc.n] = rec2;
+          }
+          save();
+
+          var footer = $("sceneFooter");
+          footer.innerHTML = "";
+          var card = el("div", "card");
+          var circle = el("div", "score-circle");
+          var scEl = el("div", "sc");
+          scEl.appendChild(document.createTextNode(String(score)));
+          scEl.appendChild(el("small", null, "点"));
+          circle.appendChild(scEl);
+          card.appendChild(circle);
+          if (mode === "keyword") {
+            card.appendChild(el("div", "result-title", score === 100 ? "キーワードだけで全部言えました！ 🎉" : "キーワードモード完了！ 🔑"));
+          } else if (mode === "review") {
+            card.appendChild(el("div", "result-title", "復習おわり！ 🎉"));
+          } else {
+            card.appendChild(el("div", "result-title", score === 100 ? "完璧です！ 🎉" : score >= 50 ? "よくできました！ 👏" : "大丈夫、復習すれば大丈夫です 💪"));
+          }
+          var timeText = elapsed < 60 ? "かかった時間 1分未満" : "かかった時間 " + toMin(elapsed) + "分";
+          var resultSub = el("p", "result-sub");
+          var rsJp = el("span", null, "第" + sc.n + "課 「" + sc.title + "」");
+          rsJp.lang = "ja";
+          resultSub.appendChild(rsJp);
+          resultSub.appendChild(document.createTextNode(" · 最初の挑戦で正解 " + okCount + "/" + totalChoices + " · " + timeText));
+          card.appendChild(resultSub);
+
+          var key = el("div", "key-expr");
+          key.appendChild(el("div", "k-pattern", sc.pattern));
+          key.appendChild(el("div", "k-form", sc.form));
+          var kJp = el("div", "k-jp", sc.meaning_jp);
+          kJp.lang = "ja";
+          key.appendChild(kJp);
+          card.appendChild(key);
+
+          var wrongs = run.results.filter(function (r) { return !r.ok; });
+          if (wrongs.length) {
+            card.appendChild(el("div", "sec-title", "✏️ 今回間違えた文"));
+            wrongs.forEach(function (r) {
+              card.appendChild(buildCardEl(sc, r.idx, r.wrongText, null));
+            });
+          }
+
+          card.appendChild(el("div", "sec-title", "🔊 発音ポイント"));
+          card.appendChild(pronListEl(sc));
+          card.appendChild(el("div", "sec-title", "💬 会話のポイント"));
+          card.appendChild(pointsListEl(sc));
+
+          var btns = el("div", "result-btns");
+          if (wrongs.length) {
+            var reviewBtn = el("button", "btn block", "間違えた文だけ復習する");
+            reviewBtn.type = "button";
+            var wrongIdxs = wrongs.map(function (r) { return r.idx; });
+            reviewBtn.addEventListener("click", function () { startRun(sc.n, "review", wrongIdxs); });
+            btns.appendChild(reviewBtn);
+          }
+          if (mode !== "keyword") {
+            var kwBtn = el("button", "btn block sky", "🔑 キーワードで話す");
+            kwBtn.type = "button";
+            kwBtn.addEventListener("click", function () { startRun(sc.n, "keyword", null); });
+            btns.appendChild(kwBtn);
+          }
+          var againBtn = el("button", "btn block mint", mode === "keyword" ? "キーワードでもう一度" : "もう一度挑戦");
+          againBtn.type = "button";
+          againBtn.addEventListener("click", function () { startRun(sc.n, mode === "review" ? "full" : mode, null); });
+          btns.appendChild(againBtn);
+          var homeBtn = el("button", "btn block sub", "一覧へ");
+          homeBtn.type = "button";
+          homeBtn.addEventListener("click", function () { showView("home"); });
+          btns.appendChild(homeBtn);
+          card.appendChild(btns);
+          footer.appendChild(card);
+          scrollEnd(card);
+          run = null;
+        }
+
+        function buildCardEl(sc, idx, wrongText, meta) {
+          var item = sc.script[idx];
+          var c = el("div", "ccard");
+          var ccHead = el("div", "cc-head");
+          ccHead.appendChild(document.createTextNode("✏️ 訂正カード・"));
+          var ccHeadJp = el("span", null, "第" + sc.n + "課 「" + sc.title + "」");
+          ccHeadJp.lang = "ja";
+          ccHead.appendChild(ccHeadJp);
+          c.appendChild(ccHead);
+          if (wrongText) {
+            var w = el("div", "cc-wrong" + (wrongText === KW_MISS_WRONG ? " nostrike" : ""), wrongText);
+            c.appendChild(w);
+          }
+          var corr = el("div", "cc-correct");
+          corr.appendChild(el("span", null, item.correct));
+          corr.appendChild(makePlayBtn(audioFile(sc.n, idx), "正解の文を聞く"));
+          c.appendChild(corr);
+          var jp = makeJpLine(item.correct_jp);
+          jp.style.marginTop = "2px";
+          c.appendChild(jp);
+          var ex = el("div", "cc-explain", item.explain_jp);
+          ex.lang = "ja";
+          c.appendChild(ex);
+          if (meta) c.appendChild(el("div", "cc-explain", meta));
+          return c;
+        }
+
+        /* ---------- speaking ----------
+           Recall-first flow per item:
+           1) Only the Japanese sentence shows, under 「韓国語で言えますか？」 —
+              the learner says the Korean aloud before seeing any answer.
+           2) 「答えを見る」 reveals the Korean sentence and the model-audio
+              play button.
+           3) Three self-check buttons rate the attempt; the rating is
+              saved and can be changed by tapping another button.
+           The summary counts only 「完璧に言えた」 as 言えた文, as before.
+           Reveal state is per-session only; ratings persist in
+           state.spoken under the same kakeru_v1 key. */
+        var speakRevealed = {};
+        var SPEAK_LEVELS = [
+          { id: "perfect", label: "完璧に言えた" },
+          { id: "partial", label: "一部まちがえた" },
+          { id: "hard", label: "難しかった" }
+        ];
+        function speakLevel(key) {
+          var v = state.spoken[key];
+          if (v === true) return "perfect";
+          return (v === "perfect" || v === "partial" || v === "hard") ? v : null;
+        }
+        function renderSpeak() {
+          var list = $("speakList");
+          list.innerHTML = "";
+          var doneNs = Object.keys(state.lessons)
+            .map(Number)
+            .filter(function (n) { return state.lessons[n] && state.lessons[n].best != null; })
+            .sort(function (a, b) { return a - b; });
+          var total = 0, said = 0;
+          if (!doneNs.length) {
+            list.appendChild(el("div", "empty", "まだ終えた課がありません。\nホームでロールプレイを1つ終えると、その課の重要文がここに集まります。"));
+          }
+          doneNs.forEach(function (n) {
+            var sc = sceneByN(n);
+            if (!sc) return;
+            choiceIdxs(sc).forEach(function (idx) {
+              var item = sc.script[idx];
+              total++;
+              var key = n + "-" + idx;
+              var level = speakLevel(key);
+              if (level === "perfect") said++;
+              var wrap = el("div", "speak-item" + (level === "partial" ? " review" : ""));
+              var sScene = el("div", "s-scene");
+              var ssJp = el("span", null, "第" + n + "課 · 「" + sc.title + "」 ");
+              ssJp.lang = "ja";
+              sScene.appendChild(ssJp);
+              sScene.appendChild(document.createTextNode(sc.pattern));
+              wrap.appendChild(sScene);
+              var ask = el("div", "s-ask", "韓国語で言えますか？");
+              ask.lang = "ja";
+              wrap.appendChild(ask);
+              var jpLine = el("div", "s-jp", item.correct_jp);
+              jpLine.lang = "ja";
+              wrap.appendChild(jpLine);
+              if (level && !speakRevealed[key]) {
+                var chipText = level === "perfect" ? "✓ 完璧に言えた" : level === "partial" ? "一部まちがえた・要復習" : "難しかった";
+                var chip = el("span", "s-status " + level, chipText);
+                chip.lang = "ja";
+                wrap.appendChild(chip);
+              }
+              if (!speakRevealed[key]) {
+                var rrow = el("div", "s-row");
+                var revealBtn = el("button", "reveal-btn", "答えを見る");
+                revealBtn.type = "button";
+                revealBtn.addEventListener("click", function () {
+                  speakRevealed[key] = true;
+                  renderSpeak();
+                });
+                rrow.appendChild(revealBtn);
+                wrap.appendChild(rrow);
+              } else {
+                wrap.appendChild(el("div", "s-sentence", item.correct));
+                var row = el("div", "s-row");
+                row.appendChild(makePlayBtn(audioFile(n, idx), "文を聞く"));
+                var hint = el("span", "jp", "モデル音声を聞いて、もう一度言ってみましょう");
+                hint.lang = "ja";
+                row.appendChild(hint);
+                wrap.appendChild(row);
+                var crow = el("div", "check-row");
+                SPEAK_LEVELS.forEach(function (lv) {
+                  var b = el("button", "check-btn cb-" + lv.id + (level === lv.id ? " on" : ""), lv.label);
+                  b.type = "button";
+                  b.setAttribute("aria-pressed", level === lv.id ? "true" : "false");
+                  b.addEventListener("click", function () {
+                    state.spoken[key] = lv.id;
+                    save();
+                    renderSpeak();
+                  });
+                  crow.appendChild(b);
+                });
+                wrap.appendChild(crow);
+              }
+              list.appendChild(wrap);
+            });
+          });
+          $("speakCount").textContent = said;
+          $("speakTotal").textContent = total;
+        }
+
+        /* ---------- records ---------- */
+        function renderRecords() {
+          $("learnerCode").value = state.learnerCode || "";
+          var doneCount = Object.keys(state.lessons).filter(function (n) {
+            return state.lessons[n] && state.lessons[n].best != null;
+          }).length;
+          var kwCount = Object.keys(state.lessons).filter(function (n) {
+            return state.lessons[n] && state.lessons[n].kw;
+          }).length;
+          $("progSummary").textContent = "全20課のうち " + doneCount + "課完了・キーワードモード " + kwCount + "課完了";
+          $("progFill").style.width = Math.round((doneCount / 20) * 100) + "%";
+
+          var pl = $("progList");
+          pl.innerHTML = "";
+          SCENES.forEach(function (sc) {
+            var row = el("div", "prog-row");
+            row.appendChild(el("span", "pr-pattern", "第" + sc.n + "課 " + sc.pattern));
+            var rec = state.lessons[sc.n];
+            var info = el("span", "pr-info");
+            if (rec && rec.best != null) {
+              info.appendChild(el("b", null, "最高 " + rec.best + "点"));
+              if (rec.kw) {
+                info.appendChild(document.createTextNode(" · "));
+                info.appendChild(el("span", "kw-yes", "キーワード ✓"));
+              }
+              info.appendChild(document.createTextNode(" · 最終 " + (rec.last ? fmtDate(rec.last) : "-")));
+            } else {
+              info.textContent = "まだ練習していません";
+            }
+            row.appendChild(info);
+            pl.appendChild(row);
+          });
+
+          var ac = $("allCards");
+          ac.innerHTML = "";
+          if (!state.cards.length) {
+            ac.appendChild(el("div", "empty", "まだ訂正カードがありません。間違えた文ができると、ここにたまります。"));
+          } else {
+            var sorted = state.cards.slice().sort(function (a, b) {
+              return a.last < b.last ? 1 : a.last > b.last ? -1 : a.n - b.n;
+            });
+            sorted.forEach(function (c) {
+              var sc = sceneByN(c.n);
+              if (!sc) return;
+              ac.appendChild(buildCardEl(sc, c.idx, c.wrong,
+                "間違えた回数 " + c.count + "回・最後に間違えた日 " + fmtDate(c.last)));
+            });
+          }
+
+          var hl = $("historyList");
+          hl.innerHTML = "";
+          var keys = Object.keys(state.days).sort().reverse();
+          if (!keys.length) {
+            hl.appendChild(el("div", "empty", "まだ記録がありません。最初のロールプレイを始めてみましょう！"));
+          }
+          keys.forEach(function (key) {
+            var d = state.days[key];
+            var block = el("div", "day-block");
+            var head = el("div", "day-head");
+            head.appendChild(el("span", "d-date", fmtDate(key)));
+            head.appendChild(el("span", "d-min", "合計 " + toMin(d.seconds || 0) + "分練習"));
+            block.appendChild(head);
+            var ul = el("ul", "day-list");
+            (d.sessions || []).forEach(function (s) {
+              var li = el("li");
+              var dlMain = el("span", "dl-main", s.mode === "keyword" ? "キーワードモード・" : "ロールプレイ・");
+              var dlJp = el("span", null, "第" + s.n + "課 「" + s.title + "」");
+              dlJp.lang = "ja";
+              dlMain.appendChild(dlJp);
+              li.appendChild(dlMain);
+              li.appendChild(el("span", "dl-score", s.mode === "keyword" ? "キーワード ✓" : s.score + "点"));
+              ul.appendChild(li);
+            });
+            (d.manual || []).forEach(function (m) {
+              var li = el("li");
+              var wrap = el("span");
+              wrap.appendChild(el("span", "dl-main", "自主練習"));
+              if (m.memo) {
+                wrap.appendChild(document.createElement("br"));
+                wrap.appendChild(el("span", "dl-sub", m.memo));
+              }
+              li.appendChild(wrap);
+              li.appendChild(el("span", "dl-score", m.minutes + "分"));
+              ul.appendChild(li);
+            });
+            if (!ul.children.length) {
+              var li2 = el("li");
+              li2.appendChild(el("span", "dl-sub", "スピーキング練習などでたまった時間です。"));
+              ul.appendChild(li2);
+            }
+            block.appendChild(ul);
+            hl.appendChild(block);
+          });
+        }
+
+        /* ---------- submit today's practice ----------
+           The summary is built only from records actually saved in
+           this app; a section with nothing saved is left out entirely.
+           Speaking self-checks carry no per-day dates, so they are
+           reported as cumulative totals and labelled 累計. A card
+           counts as new today when its creation date (`first`, with
+           the count===1 fallback for older saves) is today. */
+        var FORM_BASE = "https://docs.google.com/forms/d/e/1FAIpQLScB5XILRtSJUj7GfVPeZEGJ85PEBzwTCIUNWXOPmXQMT03EzQ/viewform";
+        function fmtDateFull(key) {
+          var d = parseKey(key);
+          return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + DOW[d.getDay()] + "）";
+        }
+        function buildSummary(code) {
+          var tk = todayKey();
+          var lines = [];
+          lines.push("日付：" + fmtDateFull(tk));
+          lines.push("学習者コード：" + code);
+          var day = state.days[tk];
+          if (day && (day.seconds || 0) > 0) {
+            lines.push("今日の練習時間：" + toMin(day.seconds) + "分");
+          }
+          if (day && day.sessions && day.sessions.length) {
+            lines.push("今日練習した課と結果：");
+            day.sessions.forEach(function (s) {
+              lines.push("・第" + s.n + "課「" + s.title + "」" +
+                (s.mode === "keyword" ? "キーワードモード完了" : "ロールプレイ " + s.score + "点"));
+            });
+          }
+          if (day && day.manual && day.manual.length) {
+            lines.push("今日の自主練習の記録：");
+            day.manual.forEach(function (m) {
+              lines.push("・" + m.minutes + "分" + (m.memo ? "（" + m.memo + "）" : ""));
+            });
+          }
+          var counts = { perfect: 0, partial: 0, hard: 0 };
+          Object.keys(state.spoken).forEach(function (k) {
+            var lv = speakLevel(k);
+            if (lv) counts[lv]++;
+          });
+          if (counts.perfect + counts.partial + counts.hard > 0) {
+            lines.push("スピーキング自己チェック（累計）：完璧に言えた " + counts.perfect +
+              "文・一部まちがえた " + counts.partial + "文・難しかった " + counts.hard + "文");
+          }
+          var newCards = state.cards.filter(function (c) {
+            var first = c.first || (c.count === 1 ? c.last : null);
+            return first === tk;
+          });
+          if (newCards.length) {
+            var ns = newCards.map(function (c) { return "第" + c.n + "課"; });
+            lines.push("今日新しく出た訂正カード：" + newCards.length + "枚（" + ns.join("・") + "）");
+          }
+          return lines.join("\n");
+        }
+        function showSubmitMsg(text, warn) {
+          var msg = $("submitMsg");
+          msg.textContent = text;
+          msg.classList.toggle("warn", !!warn);
+          msg.classList.remove("hidden");
+        }
+        $("learnerCode").addEventListener("input", function () {
+          state.learnerCode = $("learnerCode").value.trim();
+          save();
+          $("submitMsg").classList.add("hidden");
+        });
+        $("submitToday").addEventListener("click", function () {
+          var code = (state.learnerCode || "").trim();
+          if (!code) {
+            showSubmitMsg("まず学習者コードを入力してください。コードは先生から伝えられたものです。", true);
+            $("learnerCode").focus();
+            return;
+          }
+          var url = FORM_BASE + "?usp=pp_url" +
+            "&entry.164976453=" + encodeURIComponent(code) +
+            "&entry.855104825=" + encodeURIComponent(buildSummary(code));
+          window.open(url, "_blank");
+          showSubmitMsg("フォームが開きました。内容を確認して「送信」を押してください。", false);
+        });
+
+        $("manualForm").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var min = parseInt($("manualMin").value, 10);
+          if (!min || min < 1) return;
+          var memo = $("manualMemo").value.trim();
+          var day = dayRec(todayKey());
+          day.manual.push({ minutes: min, memo: memo, at: Date.now() });
+          day.seconds += min * 60;
+          save();
+          $("manualMin").value = "";
+          $("manualMemo").value = "";
+          renderRecords();
+        });
+
+        /* ---------- init ---------- */
+        renderHome();
+      })();
+    </script>
+  </body>
+</html>
