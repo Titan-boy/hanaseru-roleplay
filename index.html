@@ -737,25 +737,6 @@
       <!-- ============ RECORDS ============ -->
       <section id="view-records" class="hidden">
         <div class="card">
-          <h2>コードと記録の送信</h2>
-          <div class="code-block">
-            <label class="code-label" for="learnerCode">学習者コード</label>
-            <input type="text" id="learnerCode" maxlength="30" placeholder="先生から伝えられたコード" autocomplete="off" />
-            <p class="hint">先生から伝えられたコードです。一度入力すれば保存され、次回から自動で使われます。</p>
-          </div>
-          <div class="share-block hidden" id="shareBlock">
-            <div class="share-row">
-              <div>
-                <div class="code-label">学習記録の送信</div>
-                <p class="hint" id="shareStatus"></p>
-              </div>
-              <button type="button" class="tool-toggle" id="shareToggle" aria-pressed="false" lang="ja"></button>
-            </div>
-            <button type="button" class="link-btn" id="shareInfo" lang="ja">学習記録の提供についての説明</button>
-          </div>
-        </div>
-
-        <div class="card">
           <h2>課ごとの進度</h2>
           <p class="hint"><span id="progSummary"></span></p>
           <div class="progress-track"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
@@ -774,15 +755,36 @@
           </form>
         </div>
 
+        <div class="card">
+          <h2>日付別の履歴</h2>
+          <div id="historyList"></div>
+        </div>
+
+        <div class="card">
+          <h2>コードと記録の送信</h2>
+          <div class="code-block">
+            <label class="code-label" for="learnerCode">学習者コード</label>
+            <input type="text" id="learnerCode" maxlength="30" placeholder="先生から伝えられたコード" autocomplete="off" />
+            <p class="hint">先生から伝えられたコードです。一度入力すれば保存され、次回から自動で使われます。</p>
+          </div>
+          <div class="share-block hidden" id="shareBlock">
+            <div class="share-row">
+              <div>
+                <div class="code-label">学習記録の送信</div>
+                <p class="hint" id="shareStatus"></p>
+              </div>
+              <button type="button" class="tool-toggle" id="shareToggle" aria-pressed="false" lang="ja"></button>
+            </div>
+            <button type="button" class="link-btn" id="shareInfo" lang="ja">学習記録の提供についての説明</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-note" class="hidden">
         <div class="card" lang="ja">
           <h2>伸びしろノート</h2>
           <p class="hint">間違えた文は、あなたの伸びしろです。ほかの人ではなく、過去の自分と比べて少しずつ前へ。別の日に2回続けて最初から正解すると「できた」になります。</p>
           <div id="noteBody"></div>
-        </div>
-
-        <div class="card">
-          <h2>日付別の履歴</h2>
-          <div id="historyList"></div>
         </div>
       </section>
     </div>
@@ -831,6 +833,7 @@
       <div class="tabs">
         <button type="button" data-view="home" class="on"><span class="ic">🏠</span>ホーム</button>
         <button type="button" data-view="speak"><span class="ic">🗣️</span>スピーキング</button>
+        <button type="button" data-view="note"><span class="ic">🌱</span>伸びしろ</button>
         <button type="button" data-view="records"><span class="ic">📒</span>記録</button>
       </div>
     </nav>
@@ -1540,7 +1543,7 @@
           flushEvents();
           hideDock();
           try { audio.pause(); } catch (e) {}
-          ["home", "scene", "speak", "records"].forEach(function (name) {
+          ["home", "scene", "speak", "note", "records"].forEach(function (name) {
             $("view-" + name).classList.toggle("hidden", name !== v);
           });
           var tabs = document.querySelectorAll("nav.tabbar button");
@@ -1550,6 +1553,7 @@
           if (v === "home") renderHome();
           if (v === "speak") renderSpeak();
           if (v === "records") renderRecords();
+          if (v === "note") renderNote();
           $("scrollArea").scrollTo(0, 0);
         }
         document.querySelectorAll("nav.tabbar button").forEach(function (b) {
@@ -1686,7 +1690,7 @@
           hideDock();
           try { audio.pause(); } catch (e) {}
           currentView = "scene";
-          ["home", "scene", "speak", "records"].forEach(function (name) {
+          ["home", "scene", "speak", "note", "records"].forEach(function (name) {
             $("view-" + name).classList.toggle("hidden", name !== "scene");
           });
           document.querySelectorAll("nav.tabbar button").forEach(function (b) {
@@ -1742,7 +1746,7 @@
           hideDock();
           if (currentView === "speak") flushSpeakTime();
           currentView = "scene";
-          ["home", "scene", "speak", "records"].forEach(function (name) {
+          ["home", "scene", "speak", "note", "records"].forEach(function (name) {
             $("view-" + name).classList.toggle("hidden", name !== "scene");
           });
           document.querySelectorAll("nav.tabbar button").forEach(function (b) {
@@ -2910,8 +2914,6 @@
             row.appendChild(info);
             pl.appendChild(row);
           });
-
-          renderNote();
 
           var hl = $("historyList");
           hl.innerHTML = "";
