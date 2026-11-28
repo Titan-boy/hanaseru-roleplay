@@ -247,6 +247,27 @@
       .scene-head .spattern { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; }
       .scene-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
       .scene-tools .mode-label { font-size: 13.5px; font-weight: 800; color: var(--ink-soft); }
+      .scene-tools { flex-wrap: wrap; }
+      .tool-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+      .tool-toggle {
+        display: inline-flex; align-items: center; gap: 4px;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 999px;
+        padding: 6px 12px; min-height: 40px; font-size: 13px; font-weight: 800; color: var(--ink-soft);
+      }
+      .tool-toggle.on { color: var(--coral-deep); border-color: var(--coral); background: var(--coral-soft); }
+      /* 耳だけモード: the partner's Korean (and its translation) stays
+         blurred until the learner taps the bubble. Yuki's own lines are
+         never blurred. */
+      body.ear .msg.partner .bubble:not(.revealed) { cursor: pointer; }
+      body.ear .msg.partner .bubble:not(.revealed) .ko-text { filter: blur(8px); -webkit-user-select: none; user-select: none; }
+      body.ear .msg.partner .bubble:not(.revealed) .jp-line,
+      body.ear .msg.partner .bubble:not(.revealed) .jp-mini { display: none !important; }
+      .ear-hint { display: none; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-top: 6px; }
+      body.ear .msg.partner .bubble:not(.revealed) .ear-hint { display: block; }
+      /* 先に話す: speaking prompt shown before the choices */
+      .sf-count { font-size: 15px; font-weight: 800; color: var(--coral-deep); }
+      .sf-hint { font-size: 15px; font-weight: 600; background: var(--lemon-soft); border: 2px solid var(--lemon); border-radius: 14px; padding: 10px 14px; }
+      .sf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
       .speed-toggle { display: inline-flex; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
       .speed-toggle button {
         border: none; background: none; border-radius: 999px; min-height: 38px; padding: 6px 16px;
@@ -564,9 +585,13 @@
         </div>
         <div class="scene-tools">
           <span class="mode-label" id="modeLabel"></span>
-          <span class="speed-toggle" role="group" aria-label="再生速度">
-            <button type="button" id="speedNormal">1.0x</button>
-            <button type="button" id="speedSlow">0.75x</button>
+          <span class="tool-group">
+            <button type="button" class="tool-toggle" id="speakFirstToggle" aria-pressed="false" lang="ja">🗣 先に話す</button>
+            <button type="button" class="tool-toggle" id="earToggle" aria-pressed="false" lang="ja">👂 耳だけ</button>
+            <span class="speed-toggle" role="group" aria-label="再生速度">
+              <button type="button" id="speedNormal">1.0x</button>
+              <button type="button" id="speedSlow">0.75x</button>
+            </span>
           </span>
         </div>
         <div class="turn-progress" id="turnProgress"></div>
@@ -673,10 +698,13 @@
               if (typeof s.jp !== "boolean") s.jp = true;
               if (s.speed !== 0.75) s.speed = 1;
               if (typeof s.learnerCode !== "string") s.learnerCode = "";
+              /* added later: older records get the defaults, nothing else changes */
+              if (typeof s.speakFirst !== "boolean") s.speakFirst = true;
+              if (typeof s.ear !== "boolean") s.ear = false;
               return s;
             }
           } catch (e) {}
-          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "" };
+          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "", speakFirst: true, ear: false };
         }
         var state = loadState();
         function save() {
@@ -841,6 +869,28 @@
         jpStyle.textContent = "body.nojp .jp-line{display:none !important;} body.nojp .jp-mini{display:none !important;}";
         document.head.appendChild(jpStyle);
         applyJp();
+
+        /* ---------- 先に話す / 耳だけ toggles ---------- */
+        var sfBtn = $("speakFirstToggle");
+        var earBtn = $("earToggle");
+        function applyModes() {
+          sfBtn.classList.toggle("on", state.speakFirst);
+          sfBtn.setAttribute("aria-pressed", state.speakFirst ? "true" : "false");
+          earBtn.classList.toggle("on", state.ear);
+          earBtn.setAttribute("aria-pressed", state.ear ? "true" : "false");
+          document.body.classList.toggle("ear", state.ear);
+        }
+        sfBtn.addEventListener("click", function () {
+          state.speakFirst = !state.speakFirst;
+          save();
+          applyModes();
+        });
+        earBtn.addEventListener("click", function () {
+          state.ear = !state.ear;
+          save();
+          applyModes();
+        });
+        applyModes();
 
         /* per-bubble JP line + toggle button */
         function makeJpLine(text) {
@@ -1206,7 +1256,15 @@
           col.appendChild(el("div", "sp-name", isYuki ? "ユキ（自分のセリフ）" : nameJp(item.sp)));
           var row = el("div", "bubble-row");
           var bubble = el("div", "bubble");
-          bubble.appendChild(document.createTextNode(item.ko != null ? item.ko : item.correct));
+          bubble.appendChild(el("span", "ko-text", item.ko != null ? item.ko : item.correct));
+          if (!isYuki) {
+            var earHint = el("span", "ear-hint", "👂 聞き取れたら、タップして文字を確認");
+            earHint.lang = "ja";
+            bubble.appendChild(earHint);
+            bubble.addEventListener("click", function () {
+              if (state.ear) bubble.classList.add("revealed");
+            });
+          }
           var jp = makeJpLine(item.jp != null ? item.jp : item.correct_jp);
           bubble.appendChild(jp);
           bubble.appendChild(makeJpToggle(jp));
@@ -1259,7 +1317,66 @@
           return msg;
         }
 
+        /* 先に話す: before the choices appear, the learner says Yuki's line
+           out loud. The way on is the dock (the one red button that is
+           always in reach); it unlocks after a short countdown so the
+           learner cannot tap straight through. */
         function renderChoice(item, idx) {
+          hideDock();
+          if (state.speakFirst) { renderSpeakFirst(item, idx); return; }
+          showChoiceOptions(item, idx);
+        }
+        function renderSpeakFirst(item, idx) {
+          var chat = $("chat");
+          var box = el("div", "choices speak-first");
+          var lab = el("div", "clabel", "🗣 まずユキになって、韓国語で声に出して言ってみましょう");
+          lab.lang = "ja";
+          box.appendChild(lab);
+          var count = el("div", "sf-count");
+          count.lang = "ja";
+          box.appendChild(count);
+          var hintLine = el("div", "sf-hint hidden", item.correct_jp);
+          hintLine.lang = "ja";
+          var acts = el("div", "sf-actions");
+          var hintBtn = el("button", "mini-btn", "💡 ヒント（日本語）");
+          hintBtn.type = "button";
+          hintBtn.lang = "ja";
+          hintBtn.addEventListener("click", function () {
+            hintLine.classList.remove("hidden");
+            hintBtn.remove();
+            scrollEnd(box);
+          });
+          acts.appendChild(hintBtn);
+          box.appendChild(acts);
+          box.appendChild(hintLine);
+          chat.appendChild(box);
+          run.currentChoices = box;
+          var tk = run.token;
+          var wait = 3;
+          function open() {
+            if (!run || run.token !== tk || run.phase !== "choice") return;
+            hideDock();
+            box.remove();
+            showChoiceOptions(item, idx);
+          }
+          function tick() {
+            if (!run || run.token !== tk) return;
+            if (wait > 0) {
+              count.textContent = "声に出して…  " + wait;
+              showDock("声に出して… " + wait, function () {});
+              $("nextDockBtn").disabled = true;
+              wait--;
+              later(tick, 1000);
+            } else {
+              count.textContent = "言えたら、選択肢で確かめましょう";
+              showDock("選択肢を見る ▶", open);
+            }
+          }
+          tick();
+          scrollEnd(box);
+        }
+
+        function showChoiceOptions(item, idx) {
           hideDock();
           var sc = run.scene;
           var chat = $("chat");
