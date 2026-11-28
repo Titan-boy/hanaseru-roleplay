@@ -305,6 +305,16 @@
       .sf-count { font-size: 15px; font-weight: 800; color: var(--coral-deep); }
       .sf-hint { font-size: 15px; font-weight: 600; background: var(--lemon-soft); border: 2px solid var(--lemon); border-radius: 14px; padding: 10px 14px; }
       .sf-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      /* 5秒チャレンジ (keyword mode) */
+      .f5-wrap { display: flex; align-items: center; gap: 10px; }
+      .f5-track { flex: 1; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+      .f5-bar { height: 100%; width: 100%; background: var(--mint); border-radius: 999px; }
+      .f5-bar.run { width: 0%; transition: width 5s linear; }
+      .f5-num { font-size: 15px; font-weight: 800; color: var(--mint); min-width: 3.6em; text-align: right; }
+      .f5-wrap.over .f5-num { color: var(--coral-deep); }
+      .f5-wrap.over .f5-track { background: var(--coral-soft); }
+      .f5-note { font-size: 13.5px; font-weight: 700; color: var(--coral-deep); }
+      .f5-result { font-size: 13px; font-weight: 800; margin-top: 4px; }
       .speed-toggle { display: inline-flex; background: var(--surface); border: 2px solid var(--line); border-radius: 999px; padding: 3px; gap: 3px; }
       .speed-toggle button {
         border: none; background: none; border-radius: 999px; min-height: 38px; padding: 6px 16px;
@@ -632,6 +642,7 @@
           <span class="tool-group">
             <button type="button" class="tool-toggle" id="speakFirstToggle" aria-pressed="false" lang="ja">🗣 先に話す</button>
             <button type="button" class="tool-toggle" id="earToggle" aria-pressed="false" lang="ja">👂 耳だけ</button>
+            <button type="button" class="tool-toggle hidden" id="fast5Toggle" aria-pressed="false" lang="ja">⏱ 5秒チャレンジ</button>
             <span class="speed-toggle" role="group" aria-label="再生速度">
               <button type="button" id="speedNormal">1.0x</button>
               <button type="button" id="speedSlow">0.75x</button>
@@ -746,10 +757,11 @@
               if (typeof s.speakFirst !== "boolean") s.speakFirst = true;
               if (typeof s.ear !== "boolean") s.ear = false;
               if (s.theme !== "light" && s.theme !== "dark") s.theme = "auto";
+              if (typeof s.fast5 !== "boolean") s.fast5 = false;
               return s;
             }
           } catch (e) {}
-          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "", speakFirst: true, ear: false, theme: "auto" };
+          return { days: {}, lessons: {}, cards: [], spoken: {}, jp: true, speed: 1, learnerCode: "", speakFirst: true, ear: false, theme: "auto", fast5: false };
         }
         var state = loadState();
         function save() {
@@ -936,6 +948,20 @@
           applyModes();
         });
         applyModes();
+
+        /* 5秒チャレンジ: keyword mode only. Switching it mid-turn takes
+           effect from the next keyword turn. */
+        var f5Btn = $("fast5Toggle");
+        function applyFast5() {
+          f5Btn.classList.toggle("on", state.fast5);
+          f5Btn.setAttribute("aria-pressed", state.fast5 ? "true" : "false");
+        }
+        f5Btn.addEventListener("click", function () {
+          state.fast5 = !state.fast5;
+          save();
+          applyFast5();
+        });
+        applyFast5();
 
         /* ---------- screen theme: 自動 / ライト / ダーク ---------- */
         var themeBtns = document.querySelectorAll("[data-theme-btn]");
@@ -1245,6 +1271,7 @@
             reviewIdxs.forEach(function (i) { run.reviewSet[i] = true; });
           }
           setSceneChrome(sc, mode === "keyword" ? "🔑 キーワードモード" : mode === "review" ? "間違えた文の復習" : "ロールプレイ");
+          $("fast5Toggle").classList.toggle("hidden", mode !== "keyword");
           $("sceneIntro").innerHTML = "";
           $("chat").innerHTML = "";
           $("sceneFooter").innerHTML = "";
@@ -1555,6 +1582,37 @@
           var chips = el("div", "kw-chips");
           item.keywords.forEach(function (k) { chips.appendChild(el("span", "kw-chip", k)); });
           box.appendChild(chips);
+          run.f5Start = null;
+          if (state.fast5) {
+            var f5 = el("div", "f5-wrap");
+            var track = el("div", "f5-track");
+            var bar = el("div", "f5-bar");
+            track.appendChild(bar);
+            var num = el("span", "f5-num", "5.0秒");
+            num.lang = "ja";
+            f5.appendChild(track);
+            f5.appendChild(num);
+            box.appendChild(f5);
+            var note = el("div", "f5-note hidden", "⏰ 時間切れ。それでも最後まで言ってみましょう");
+            note.lang = "ja";
+            box.appendChild(note);
+            run.f5Start = Date.now();
+            var f5tk = run.token;
+            void bar.offsetWidth;
+            bar.classList.add("run");
+            var f5tick = function () {
+              if (!run || run.token !== f5tk || run.phase !== "choice") return;
+              var left = Math.max(0, 5000 - (Date.now() - run.f5Start));
+              num.textContent = (left / 1000).toFixed(1) + "秒";
+              if (left <= 0) {
+                f5.classList.add("over");
+                note.classList.remove("hidden");
+                return;
+              }
+              later(f5tick, 100);
+            };
+            later(f5tick, 100);
+          }
           var actions = el("div", "kw-actions");
           var saidBtn = el("button", "btn mint", "言えました");
           saidBtn.type = "button";
@@ -1575,12 +1633,22 @@
           var sc = run.scene;
           run.phase = "feedback";
           box.remove();
-          run.results.push({ idx: idx, ok: said, wrongText: said ? null : KW_MISS_WRONG });
+          var res = { idx: idx, ok: said, wrongText: said ? null : KW_MISS_WRONG };
+          if (run.f5Start) {
+            res.ms = Date.now() - run.f5Start;
+            res.fast = said && res.ms <= 5000;
+          }
+          run.results.push(res);
           if (!said) recordCard(sc, idx, KW_MISS_WRONG);
           postMyBubble(item, idx);
           playSrc(audioFile(sc.n, idx));
           var fb = el("div", "feedback " + (said ? "good" : "bad"));
           fb.appendChild(el("div", "f-title", said ? "⭕ いいですね！正解と比べてみましょう" : "💡 正解を確認して、真似して言ってみましょう"));
+          if (res.ms != null) {
+            var f5r = el("div", "f5-result", res.fast ? "⏱ " + (res.ms / 1000).toFixed(1) + "秒で言えました！" : said ? "⏱ " + (res.ms / 1000).toFixed(1) + "秒。次は5秒以内を目指しましょう" : "⏱ 次は5秒以内を目指しましょう");
+            f5r.lang = "ja";
+            fb.appendChild(f5r);
+          }
           fb.appendChild(makeJpLine(item.correct_jp));
           var kwEx = el("div", "f-explain", item.explain_jp);
           kwEx.lang = "ja";
@@ -1668,7 +1736,12 @@
             rec.count = (rec.count || 0) + 1;
             state.lessons[sc.n] = rec;
           } else if (mode === "keyword") {
-            day.sessions.push({ n: sc.n, title: sc.title, score: score, seconds: elapsed, at: Date.now(), mode: "keyword" });
+            var kwSess = { n: sc.n, title: sc.title, score: score, seconds: elapsed, at: Date.now(), mode: "keyword" };
+            var timed = run.results.filter(function (r) { return r.ms != null; });
+            if (timed.length) {
+              kwSess.fast5 = { ok: timed.filter(function (r) { return r.fast; }).length, total: timed.length };
+            }
+            day.sessions.push(kwSess);
             var rec2 = state.lessons[sc.n] || { best: null, last: null, count: 0, kw: false };
             rec2.kw = true;
             rec2.last = todayKey();
@@ -1699,6 +1772,13 @@
           resultSub.appendChild(rsJp);
           resultSub.appendChild(document.createTextNode(" · 最初の挑戦で正解 " + okCount + "/" + totalChoices + " · " + timeText));
           card.appendChild(resultSub);
+          var timedR = run.results.filter(function (r) { return r.ms != null; });
+          if (timedR.length) {
+            var fastN = timedR.filter(function (r) { return r.fast; }).length;
+            var f5Line = el("p", "result-sub", "⏱ 5秒チャレンジ：5秒以内に言えた " + fastN + "/" + timedR.length);
+            f5Line.lang = "ja";
+            card.appendChild(f5Line);
+          }
 
           var key = el("div", "key-expr");
           key.appendChild(el("div", "k-pattern", sc.pattern));
@@ -1996,7 +2076,7 @@
             lines.push("今日練習した課と結果：");
             day.sessions.forEach(function (s) {
               lines.push("・第" + s.n + "課「" + s.title + "」" +
-                (s.mode === "keyword" ? "キーワードモード完了" : "ロールプレイ " + s.score + "点"));
+                (s.mode === "keyword" ? "キーワードモード完了" + (s.fast5 ? "（5秒チャレンジ " + s.fast5.ok + "/" + s.fast5.total + "）" : "") : "ロールプレイ " + s.score + "点"));
             });
           }
           if (day && day.manual && day.manual.length) {
