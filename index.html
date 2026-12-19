@@ -998,6 +998,19 @@
            wording, so anyone who answered v1 is asked once more */
         var CONSENT_VER = 2;
         var CODE_RE = /^[A-Za-z0-9\-]{3,30}$/;
+        /* Codes were handed out as T1..T15, but a code needs 3 characters,
+           so T1..T9 were silently ignored. T1 (also t1 or full-width) is
+           stored as T01; every other code keeps its own spelling. */
+        function normCode(c) {
+          c = String(c || "").trim();
+          if (c.normalize) c = c.normalize("NFKC");
+          var m = /^t(\d{1,2})$/i.exec(c);
+          return m ? "T" + (m[1].length < 2 ? "0" + m[1] : m[1]) : c;
+        }
+        function applyNormCode() {
+          var c = normCode(state.learnerCode);
+          if (c !== state.learnerCode) { state.learnerCode = c; save(); }
+        }
         /* nothing is asked or shown until a receiver is configured, so
            learners are never asked about sending that cannot happen */
         function codeOk() { return !!EV_ENDPOINT && CODE_RE.test(state.learnerCode || ""); }
@@ -1069,7 +1082,7 @@
           try {
             var params = new URLSearchParams(location.search);
             if (!params.has("c")) return;
-            var c = (params.get("c") || "").trim();
+            var c = normCode(params.get("c"));
             if (CODE_RE.test(c) && c !== state.learnerCode) { state.learnerCode = c; save(); }
             params.delete("c");
             var q = params.toString();
@@ -2968,6 +2981,9 @@
         });
         /* a newly typed code is asked about once typing is done */
         $("learnerCode").addEventListener("change", function () {
+          applyNormCode();
+          $("learnerCode").value = state.learnerCode;
+          renderShare();
           if (needsConsent()) openConsent();
         });
         $("manualForm").addEventListener("submit", function (ev) {
@@ -2985,6 +3001,7 @@
         });
 
         /* ---------- init ---------- */
+        applyNormCode();
         renderHome();
         if (needsConsent()) openConsent();
       })();
